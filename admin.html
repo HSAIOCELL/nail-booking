@@ -145,6 +145,36 @@ label.f{display:block;font-size:13px;color:var(--soft);margin:2px 0 4px}
 .bk-cp{font-size:13px;color:var(--gold-ink);margin:-2px 0 6px}
 .sg button{font-size:14.5px}
 
+/* 五行 */
+.tag.dm{background:#e7e0ef;color:#6a5a86}
+.wxr{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.wxr .pl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.wxr .pl div{padding:8px 0;border-radius:12px 9px 13px 8px;background:#fff;border:1.3px solid #e2d8c9;font-size:19px;letter-spacing:.1em;line-height:1.35}
+.wxr .pl small{display:block;font-size:12px;color:var(--soft);letter-spacing:0}
+.wxr .pl .dm{background:#e7e0ef;border-color:#b8a9d1}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bars div{display:grid;grid-template-columns:28px 1fr 46px;gap:8px;align-items:center;font-size:14px}
+.bars i{display:block;height:12px;border-radius:6px;background:var(--c,#c9a55e);min-width:2px}
+.bars span:last-child{text-align:right;color:var(--soft);font-size:13px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px}
+.kv b{color:var(--soft);font-weight:400}
+.wlog{font-size:13px;color:var(--soft);line-height:1.6;padding-left:16px;margin:0}
+.wsw{display:flex;gap:10px;flex-wrap:wrap}
+.wsw span{display:flex;align-items:center;gap:6px;font-size:14px}
+.wsw i{width:20px;height:26px;border-radius:10px 10px 7px 7px;border:1.2px solid rgba(75,64,57,.35)}
+.ws{border:1.5px dashed #c9bbaa;border-radius:18px 14px 20px 13px;padding:12px;margin-bottom:12px;background:#fdfbf6}
+.ws h4{margin:0 0 10px;font-size:15.5px;display:flex;align-items:center;gap:6px}
+.ws .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ws .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ws input,.ws select{min-height:40px;padding:5px 10px;font-size:15px;border-radius:11px}
+.ws textarea{width:100%;min-height:64px;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px 9px 13px 8px;font:inherit;font-size:14.5px;color:var(--ink);background:#fff;resize:vertical}
+.crow{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;align-items:center;padding:8px 0;border-bottom:1px dashed #e2d8c9}
+.crow input[type=color]{width:44px;height:40px;padding:2px;border-radius:10px}
+.crow .c2{grid-column:2/4;display:grid;grid-template-columns:1fr 1fr auto;gap:6px}
+.elt{display:flex;gap:6px;margin-bottom:10px}.elt .chip{flex:1;text-align:center;padding:8px 0}
+.wsave{position:sticky;bottom:96px;display:flex;gap:8px;padding:10px;margin:0 -4px;background:rgba(251,248,241,.92);border-radius:16px;z-index:5}
+.wsave .btn{flex:1}
+
 /* 修改預約項目 */
 .ie{margin:8px 0;padding:10px;border:1.4px dashed #cdbfae;border-radius:14px 10px 15px 9px;background:#fdfbf6}
 .ie h5{margin:8px 0 6px;font-size:13.5px;color:var(--soft);font-weight:400}.ie h5:first-child{margin-top:0}
@@ -271,6 +301,7 @@ details.box[open] summary{margin-bottom:12px}
   <symbol id="i-r" viewBox="0 0 24 24"><path d="M9.2 5.2L15.6 12 9.4 18.8"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.2V18.8M5.2 12H18.8"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 4.2C14.4 4.1 16 6 15.9 8.2 15.8 10.6 14.2 12.2 12 12.2 9.7 12.2 8.1 10.5 8.2 8.2 8.2 6 9.7 4.3 12 4.2Z"/><path d="M4.8 19.6C5.6 15.8 8.4 14 12 14S18.5 15.8 19.2 19.4"/></symbol>
+  <symbol id="i-yy" viewBox="0 0 24 24"><path d="M12 3.6C16.8 3.5 20.5 7.3 20.4 12 20.3 16.7 16.6 20.5 12 20.4 7.4 20.4 3.6 16.6 3.6 12 3.7 7.4 7.3 3.7 12 3.6Z"/><path d="M12 3.6C9.6 3.7 7.9 5.6 8 7.9 8.1 10.2 9.9 12 12 12 14.2 12 16 13.8 16 16.1 16 18.4 14.3 20.3 12 20.4"/><circle cx="12" cy="7.8" r=".9"/><circle cx="12" cy="16.2" r=".9"/></symbol>
   <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3.8 7.2Q12 6.4 20.2 7.2V10.2Q18.4 10.6 18.4 12.2 18.6 13.8 20.2 14V17Q12 17.8 3.8 17V14Q5.6 13.6 5.6 12 5.4 10.4 3.8 10.2Z"/><path d="M14.6 7.4V9M14.6 11.2V12.8M14.6 15V16.6" stroke-width="1.4"/></symbol>
   <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M5 11V9.6Q5 7 7.6 7H17"/><path d="M14.6 4.4L17.4 7 14.6 9.6"/><path d="M19 13v1.4Q19 17 16.4 17H7"/><path d="M9.4 14.4L6.6 17l2.8 2.6"/></symbol>
 </svg>
@@ -441,6 +472,24 @@ details.box[open] summary{margin-bottom:12px}
       </div>
     </div>
   </section>
+
+  <!-- ===== 五行 ===== -->
+  <section id="tab-wuxing" class="pane">
+    <div class="sub" data-s="calc">
+      <div class="box">
+        <h3><svg class="ic"><use href="#i-yy"/></svg>五行試算</h3>
+        <div class="row">
+          <input type="date" id="wxD">
+          <div class="two"><select id="wxH"></select><select id="wxM"><option value="0">00 分</option><option value="15">15 分</option><option value="30">30 分</option><option value="45">45 分</option></select></div>
+          <button class="btn full" type="button" data-a="wxcalc"><svg class="ic"><use href="#i-yy"/></svg>試算</button>
+        </div>
+        <div id="wxOut"></div>
+      </div>
+    </div>
+    <div class="sub" data-s="set">
+      <div id="wxSet"></div>
+    </div>
+  </section>
 </div>
 
 <!-- 側邊分頁標籤（主要頁面） -->
@@ -529,7 +578,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
 function onClick(e){
   const el=e.target.closest("[data-a]");if(!el)return;
   const f={toggle:toggleStatus,bedit:editBooking,bsave:saveBooking,bcancel:cancelBooking,rerender:renderAll,aedit:editAcc,asave:saveAcc,adel:delAcc,
-    fedit:editFixed,fsave:saveFixed,fdel:delFixed,day:tapDay,bdate:editDate,dsave:saveDate,dclose:()=>{shSel="";renderCal()},dopen:dayOpenTap,dhr:dayHrTap,dall:dayAll,ddef:dayDef,dmonth:dayMonth,bitems:editItems,ie:ieTap,isave:saveItems,cshow:id=>{const e=$("cl-"+id);if(e)e.hidden=!e.hidden},ym:(id)=>stepYM(id,+el.dataset.d),bkall:id=>{bkAll=id==="1";renderBookings()},cm:setChartMode,acct:setAccType,
+    fedit:editFixed,fsave:saveFixed,fdel:delFixed,day:tapDay,wxcalc:wxCalc,wxel:id=>{wxEl=id;renderWxSet()},wxst:wxStyleTap,wxsave:wxSave,wxreset:wxReset,
+    wxcadd:()=>{WXC.elements[wxEl].colors.push({name:"新顏色",hex:"#cccccc",material:"",booking:"粉色"});wxDirty=true;renderWxSet()},
+    wxcdel:i=>{WXC.elements[wxEl].colors.splice(+i,1);wxDirty=true;renderWxSet()},bdate:editDate,dsave:saveDate,dclose:()=>{shSel="";renderCal()},dopen:dayOpenTap,dhr:dayHrTap,dall:dayAll,ddef:dayDef,dmonth:dayMonth,bitems:editItems,ie:ieTap,isave:saveItems,cshow:id=>{const e=$("cl-"+id);if(e)e.hidden=!e.hidden},ym:(id)=>stepYM(id,+el.dataset.d),bkall:id=>{bkAll=id==="1";renderBookings()},cm:setChartMode,acct:setAccType,
     chip:pickChip,fxchip:id=>{$("fxItem").value=id},shg:id=>setShift("g",id),sht:id=>setShift("t",id),
     sec:id=>goTab(id),sideopen:()=>sideOpen(true),sideclose:()=>sideOpen(false),sub:id=>goTab(curSec,id),
     mfilter:id=>{mFilter=id;renderMembers()},medit:editMember,mtag:mTagTap,maddtag:mAddTag,msave:saveMember,mgive:giveTo,
@@ -544,7 +595,8 @@ const SECS=[
   {id:"schedule",name:"班表",ic:"cal",c:"#dce8f2",subs:[["cal","月曆"]]},
   {id:"bookings",name:"預約",ic:"list",c:"#f5ddd6",subs:[["list","預約列表"],["new","新增預約"]]},
   {id:"members",name:"會員",ic:"user",c:"#dfe8d5",subs:[["mem","會員名單"],["cp","折價券"]]},
-  {id:"accounting",name:"記帳",ic:"coin",c:"#ece2d1",subs:[["add","記一筆"],["list","明細"],["fixed","固定支出"]]}
+  {id:"accounting",name:"記帳",ic:"coin",c:"#ece2d1",subs:[["add","記一筆"],["list","明細"],["fixed","固定支出"]]},
+  {id:"wuxing",name:"五行",ic:"yy",c:"#e7e0ef",subs:[["calc","試算"],["set","設定"]]}
 ];
 let curSec="stats",curSub={};
 function initNav(){
@@ -565,6 +617,7 @@ function goTab(sec,sub,quiet){
   const n=$("subNav");n.style.setProperty("--n",S0.subs.length);n.parentElement.hidden=S0.subs.length<2;
   n.innerHTML=S0.subs.map(([k,l])=>`<button class="tab${k===sub?" active":""}" type="button" data-a="sub" data-id="${k}">${l}</button>`).join("");
   if(!quiet&&changed)window.scrollTo({top:0});
+  if(sec==="wuxing"){if(sub==="set")renderWxSet();else{const h=$("wxH");if(!h.options.length)h.innerHTML='<option value="">不知道時辰</option>'+Array.from({length:24},(_,i)=>`<option value="${i}">${pad(i)} 時</option>`).join("")}}
   if(sec==="stats"&&sub==="year"&&chart)setTimeout(()=>{chart.resize();chart.update()},30);
   try{localStorage.setItem("adm_tab",JSON.stringify({sec,sub}))}catch(_){}
 }
@@ -580,6 +633,7 @@ function stepYM(k,d){
 const ADM_KEY="adm_cache_v1";
 function applyAdmin(r){
   B=r.bookings||[];A=r.accountingRecords||[];F=r.fixedExpenses||[];S=r.schedules||{};M=r.monthlyShiftTypes||{};MB=r.members||[];CP=r.coupons||[];
+  if(r.wuxing&&typeof r.wuxing==="object"&&!wxDirty)WXSAVED=r.wuxing;
   if(/^\d{4}-\d{2}-\d{2}$/.test(r.anchorDate))ANCHOR=r.anchorDate;
 }
 function loadAdminCache(){try{const r=JSON.parse(localStorage.getItem(ADM_KEY)||"null");if(r&&r.result==="success"){applyAdmin(r);return true}}catch(_){}return false}
@@ -843,7 +897,7 @@ function renderMembers(){
   $("memList").innerHTML=list.length?list.map(({m,s})=>{
     const id=esc(m.id),k=CP.filter(c=>c.memberId===m.id&&cpLive(c)).length;
     return`<div class="mc" id="m-${id}"><div class="mc-top"><b>${esc(m.name||"LINE 會員")}</b><span class="act">${ib("mgive",id,"ticket","發折價券")}${ib("medit",id,"pencil","編輯標籤")}</span></div>
-      <div class="tags">${s.n===0?'<span class="tag new">還沒來過</span>':""}${m.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+      <div class="tags">${m.dayMaster?`<span class="tag dm">日主 ${esc(m.dayMaster)}</span>`:""}${s.n===0?'<span class="tag new">還沒來過</span>':""}${m.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
       <div class="mc-s">來訪 ${s.n} 次・累計 ${money(s.spent)}${s.last?`・最近 ${md(s.last)}`:""}${s.next?`・下次 ${md(s.next)}`:""}<br>加入 ${esc(m.joined||"—")}</div>
       ${m.note?`<div class="mc-n">備註：${esc(m.note)}</div>`:""}${k?`<span class="mc-c">${ic("ticket")} 持有 ${k} 張折價券</span>`:""}</div>`}).join("")
     :`<div class="empty">${MB.length?"沒有符合的會員":"還沒有會員"}</div>`;
@@ -918,6 +972,73 @@ function renderCoupons(){
     :'<div class="empty">沒有折價券</div>';
 }
 async function delCoupon(id){if(!await ask("確定要刪除這張折價券嗎？\n（客人就不能再使用）"))return;CP=CP.filter(c=>c.id!==id);renderAll();bg({action:"deleteCoupon",couponId:id})}
+
+/* ---------- 五行：試算＋設定（所有數值都可以改） ---------- */
+const BOOK_COLORS=["紅色","粉色","橘色","黃色","紅咖色","深咖/可可色","淺咖色","綠色","藍色","紫色","黑色","銀色/白色","灰色","金色/香檳色"];
+const STYLE_ALL=["貓眼","立體不規則造型","法式","鏡面銀","漸層","小飾品/貼紙","格紋","暈染","海莉款","指定圖案"];
+const EL_C={木:"#2f5a46",火:"#a8283a",土:"#b38b5d",金:"#bfc1c7",水:"#1f2b4d"};
+let WXSAVED={},WXC=null,wxDirty=false,wxEl="木",wxLib=null;
+function loadWxLib(){
+  if(window.WX)return Promise.resolve();if(wxLib)return wxLib;
+  const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js"));return wxLib;
+}
+async function wxEnsure(){await loadWxLib();if(!WXC)WXC=WX.merge(WX.DEFAULT,WXSAVED)}
+async function wxCalc(){
+  await wxEnsure();const d=$("wxD").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return say("請選擇出生日期");
+  const[y,m,dd]=d.split("-").map(Number),h=$("wxH").value;
+  const r=WX.analyze({y,m,d:dd,hour:h===""?null:+h,minute:+$("wxM").value},WXC);
+  const P=r.pillars,tot=r.totals,sum=WX.EL.reduce((a,e)=>a+tot[e],0),sc=r.scores,mx=Math.max(...WX.EL.map(e=>Math.abs(sc[e])))||1;
+  const pil=(k,l)=>`<div class="${k==="day"?"dm":""}">${P[k]?esc(P[k][0])+"<br>"+esc(P[k][1]):"－<br>－"}<small>${l}</small></div>`;
+  $("wxOut").innerHTML=`<div class="wxr">
+    <div class="pl">${pil("year","年")}${pil("month","月")}${pil("day","日")}${pil("time","時")}</div>
+    <div class="kv"><b>日主</b><span>${esc(r.dayMaster)}</span><b>日主力量</b><span>${Math.round(r.ratio*100)}%・${esc(r.pattern)}</span>
+      <b>喜用</b><span>用神 ${r.yong}・喜神 ${r.xi}・忌神 ${r.ji.join("、")}</span><b>調候</b><span>${r.tiao?`偏${r.climate} → ${r.tiao}`:"不需要"}</span>
+      <b>流年流月</b><span>${esc(r.year)}年・${esc(r.month)}月（${r.season}）</span></div>
+    <label class="f">五行分布</label><div class="bars">${WX.EL.map(e=>`<div><span>${e}</span><i style="--c:${EL_C[e]};width:${(tot[e]/sum*100).toFixed(1)}%"></i><span>${Math.round(tot[e]/sum*100)}%</span></div>`).join("")}</div>
+    <label class="f">綜合分數</label><div class="bars">${WX.EL.map(e=>`<div><span>${e}</span><i style="--c:${sc[e]<0?"#d9c3bd":EL_C[e]};width:${(Math.abs(sc[e])/mx*100).toFixed(1)}%"></i><span>${sc[e].toFixed(1)}</span></div>`).join("")}</div>
+    ${r.log.length?`<ul class="wlog">${r.log.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
+    <label class="f">結果</label>
+    <div class="wsw"><span><i style="background:${esc(r.colors.main.hex)}"></i>主色 ${esc(r.colors.main.name)}（${r.primary}）</span><span><i style="background:${esc(r.colors.accent.hex)}"></i>點綴 ${esc(r.colors.accent.name)}（${r.accent}）</span><span><i style="background:${esc(r.colors.avoid.hex)};opacity:.5"></i>避開 ${r.avoid}</span></div>
+    <div class="kv">${r.designs.map(x=>`<b>${esc(x.title)}</b><span>${esc(x.desc)}・NT$ ${x.price}</span>`).join("")}</div>
+  </div>`;
+}
+const num=(k,l)=>`<div><label class="f">${l}</label><input type="number" step="any" inputmode="decimal" data-wk="${k}" value="${esc(wxGet(k))}"></div>`;
+const elSel=(k,l)=>`<div><label class="f">${l}</label><select data-wk="${k}">${["木","火","土","金","水"].map(e=>`<option${wxGet(k)===e?" selected":""}>${e}</option>`).join("")}</select></div>`;
+function wxGet(path){return path.split(".").reduce((o,k)=>o==null?o:o[k],WXC)}
+function wxPut(path,v){const ks=path.split("."),last=ks.pop(),o=ks.reduce((o,k)=>o[k],WXC);o[last]=v;wxDirty=true}
+async function renderWxSet(){
+  await wxEnsure();const E=WXC.elements[wxEl];
+  $("wxSet").innerHTML=`
+  <div class="ws"><h4>${ic("yy")}綜合權重</h4><div class="g3">${num("weights.natal","本命")}${num("weights.year","流年")}${num("weights.month","流月")}</div></div>
+  <div class="ws"><h4>${ic("yy")}喜用分數</h4><div class="g3">${num("natalScore.yong","用神")}${num("natalScore.xi","喜神")}${num("natalScore.ji","忌神")}</div></div>
+  <div class="ws"><h4>${ic("yy")}強弱計分</h4><div class="g3">${num("strength.stem","天干")}${num("strength.branch","地支")}${num("strength.monthMul","月令倍數")}${num("strength.hide.0","本氣")}${num("strength.hide.1","中氣")}${num("strength.hide.2","餘氣")}</div></div>
+  <div class="ws"><h4>${ic("yy")}格局門檻</h4><div class="g2">${num("thresholds.congStrong","從強（以上）")}${num("thresholds.congWeak","從弱（以下）")}${num("thresholds.neutral","中和範圍")}<div><label class="f">有根就不從</label><select data-wk="thresholds.strictRoot" data-num="1"><option value="1"${+WXC.thresholds.strictRoot===1?" selected":""}>是</option><option value="0"${+WXC.thresholds.strictRoot===1?"":" selected"}>否</option></select></div></div></div>
+  <div class="ws"><h4>${ic("yy")}調候</h4><div class="g2">${num("tiaohou.need","補足門檻")}${num("tiaohou.bonus","加分")}${elSel("tiaohou.warmAlt","火是忌神時改用")}${elSel("tiaohou.coolAlt","水是忌神時改用")}</div></div>
+  <div class="ws"><h4>${ic("coin")}設計費</h4><div class="g3">${num("fees.balance","平衡款")}${num("fees.main","本月主推款")}${num("fees.season","季節限定款")}</div></div>
+  <div class="ws"><h4>${ic("cal")}季節</h4>${["春","夏","秋","冬"].map(q=>`<label class="f">${q}季說明</label><textarea data-wk="seasonText.${q}" maxlength="80">${esc(WXC.seasonText[q])}</textarea>
+    <div class="chips" style="margin-top:6px">${STYLE_ALL.filter(x=>x!=="指定圖案").map(x=>`<span class="chip${WXC.seasonStyles[q].includes(x)?" on":""}" data-a="wxst" data-id="${q}|${esc(x)}">${esc(x)}</span>`).join("")}</div>`).join("")}</div>
+  <div class="ws"><h4>${ic("yy")}幸運色與說明</h4>
+    <div class="elt">${["木","火","土","金","水"].map(e=>`<span class="chip${e===wxEl?" on":""}" data-a="wxel" data-id="${e}">${e}</span>`).join("")}</div>
+    ${E.colors.map((c,i)=>`<div class="crow"><input type="color" data-wk="elements.${wxEl}.colors.${i}.hex" value="${esc(c.hex)}"><input type="text" data-wk="elements.${wxEl}.colors.${i}.name" value="${esc(c.name)}" maxlength="12" placeholder="顏色名稱"><input type="text" data-wk="elements.${wxEl}.colors.${i}.material" value="${esc(c.material)}" maxlength="30" placeholder="素材">
+      <div class="c2"><select data-wk="elements.${wxEl}.colors.${i}.booking">${BOOK_COLORS.map(b=>`<option${b===c.booking?" selected":""}>${b}</option>`).join("")}</select><span></span>${E.colors.length>1?ib("wxcdel",String(i),"trash","刪除","danger"):"<span></span>"}</div></div>`).join("")}
+    <button class="btn alt full" type="button" data-a="wxcadd" style="margin:10px 0">${ic("plus")}新增顏色</button>
+    <label class="f">主色說明</label><textarea data-wk="elements.${wxEl}.main" maxlength="100">${esc(E.main)}</textarea>
+    <label class="f">點綴說明</label><textarea data-wk="elements.${wxEl}.accent" maxlength="100">${esc(E.accent)}</textarea>
+    <label class="f">避開說明</label><textarea data-wk="elements.${wxEl}.avoid" maxlength="100">${esc(E.avoid)}</textarea>
+  </div>
+  <div class="wsave"><button class="btn alt" type="button" data-a="wxreset">恢復預設</button><button class="btn" type="button" data-a="wxsave">${ic("check")}儲存設定</button></div>`;
+}
+document.addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.wk||!WXC)return;
+  let v=t.value;if(t.type==="number"||t.dataset.num){v=Number(v);if(!isFinite(v))return}wxPut(t.dataset.wk,v)});
+document.addEventListener("change",e=>{const t=e.target;if(t.tagName==="SELECT"&&t.dataset.wk&&WXC)wxPut(t.dataset.wk,t.dataset.num?Number(t.value):t.value)});
+function wxStyleTap(v){const[q,x]=v.split("|"),a=WXC.seasonStyles[q],i=a.indexOf(x);if(i>=0)a.splice(i,1);else{if(a.length>=2)a.shift();a.push(x)}wxDirty=true;renderWxSet()}
+async function wxSave(){
+  const r=await api({action:"saveWuxing",config:WXC});
+  if(!r||r.result!=="success")return say(r&&r.message==="unknown_action"?"Google 後台還沒更新成新版，\n請先用最新的程式碼.gs 更新 Apps Script。":(r&&r.message)||"儲存失敗");
+  WXSAVED=JSON.parse(JSON.stringify(WXC));wxDirty=false;say("已儲存，五行頁馬上套用",true);
+}
+async function wxReset(){if(!await ask("確定要把所有五行設定恢復成預設嗎？"))return;WXC=WX.merge(WX.DEFAULT,{});wxDirty=true;renderWxSet()}
 
 /* ---------- 記帳（只到月份） ---------- */
 function setAccType(t){

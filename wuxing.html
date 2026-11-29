@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>五行幸運色</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=ChenYuluoyan&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#4b4039;--soft:#8a7a6e;--line:#6b5d53;--paper:#fbf8f1;--sand:#ebe2d3;--rose:#c98f80;--blush:#f2e0d9;--gold:#c9a55e}
+*{box-sizing:border-box;font-family:'ChenYuluoyan','PingFang TC','Microsoft JhengHei',sans-serif}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:22px 14px 40px;display:flex;justify-content:center;min-height:100vh;color:var(--ink);overflow-x:hidden;-webkit-user-select:none;user-select:none;
+background:#f6f1e7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .33 0 0 0 0 .27 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(70vmax 55vmax at 0% 0%,rgba(239,196,184,.32),transparent 62%),radial-gradient(60vmax 50vmax at 100% 100%,rgba(201,165,94,.18),transparent 60%),radial-gradient(50vmax 40vmax at 100% 0%,rgba(169,154,208,.16),transparent 60%)}
+.card{position:relative;z-index:1;background:var(--paper);max-width:440px;width:100%;padding:26px 20px 24px;border:1.6px solid var(--line);border-radius:26px 20px 28px 18px/20px 28px 18px 26px;box-shadow:4px 5px 0 var(--sand);align-self:flex-start}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;flex-shrink:0}
+.head{text-align:center;margin-bottom:18px}
+.eyebrow{font:600 11px 'Cinzel',serif;letter-spacing:.42em;text-indent:.42em;color:#b8964f;margin-bottom:6px}
+.head h1{margin:0;font-size:27px;font-weight:700;letter-spacing:.16em}
+.head h1 span{background:linear-gradient(transparent 62%,rgba(240,204,120,.5) 62% 90%,transparent 90%);padding:0 .25em}
+.orn{display:block;width:176px;height:16px;margin:10px auto 0;stroke:var(--gold);fill:none;stroke-width:1.5;stroke-linecap:round}
+.dots{display:flex;justify-content:center;gap:8px;margin:14px 0 4px}
+.dots i{width:12px;height:12px;border-radius:50%;border:1.2px solid rgba(75,64,57,.35)}
+/* 輸入 */
+.form{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.f label{display:block;font-size:15px;margin-bottom:6px}
+.f label small{color:var(--soft);font-size:13px;margin-left:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+select{width:100%;padding:10px 30px 10px 12px;border:1.5px solid var(--line);border-radius:14px 10px 15px 11px/11px 15px 10px 14px;outline:none;font-size:16px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1.5 1.8L7 7.2 12.5 1.6' fill='none' stroke='%236b5d53' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;color:var(--ink);appearance:none;-webkit-appearance:none}
+select:focus{box-shadow:2px 3px 0 var(--sand)}
+.three{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
+.safe{display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px;color:var(--soft)}
+.safe .ic{width:15px;height:15px;color:#8fa595}
+.go{width:100%;padding:13px;border:1.6px solid var(--line);border-radius:18px 13px 20px 12px;background:var(--blush);color:var(--ink);font-size:18px;letter-spacing:.12em;cursor:pointer;box-shadow:3px 4px 0 var(--sand);transition:transform .12s}
+.go:active{transform:translate(2px,2px);box-shadow:1px 2px 0 var(--sand)}
+.go .ic{color:var(--rose);margin-right:6px}
+/* 結果 */
+.res{margin-top:22px;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.lucky{position:relative;padding:18px 16px 16px;border:1.6px solid var(--line);border-radius:22px 16px 24px 15px;background:linear-gradient(160deg,#fffdf8,#f7efe6);box-shadow:4px 5px 0 var(--sand);overflow:hidden}
+.lucky::before{content:"";position:absolute;inset:-40% -30% auto auto;width:220px;height:220px;border-radius:50%;background:var(--glow,#e7d7c4);opacity:.16;filter:blur(34px)}
+.l-top{position:relative;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.l-top b{font-size:18px;letter-spacing:.1em}
+.tag{font-size:13px;padding:3px 11px;border-radius:12px 8px 13px 8px;background:#fff;border:1.2px solid #d8cdbd;color:var(--soft)}
+.big{position:relative;display:flex;align-items:center;gap:14px}
+.sw{flex-shrink:0;width:76px;height:96px;border-radius:38px 38px 22px 22px/48px 48px 22px 22px;border:1.6px solid rgba(75,64,57,.45);box-shadow:3px 4px 0 var(--sand);background-image:linear-gradient(118deg,transparent 30%,rgba(255,255,255,.6) 48%,rgba(255,255,255,.12) 56%,transparent 70%);animation:shine 4s ease-in-out infinite}
+@keyframes shine{0%,100%{background-position:0 0}50%{background-position:0 -12px}}
+.big .nm{font-size:23px;font-weight:700;letter-spacing:.1em;margin-bottom:4px}
+.big p{margin:0;font-size:15px;line-height:1.65}
+.sub{position:relative;display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1.2px dashed #d8cdbd}
+.sub .sw{width:40px;height:52px;border-radius:20px 20px 12px 12px/26px 26px 12px 12px;box-shadow:2px 2px 0 var(--sand);animation:none}
+.sub .k{font-size:13px;color:var(--soft)}
+.sub .nm{font-size:17px;font-weight:700;letter-spacing:.08em}
+.sub p{margin:2px 0 0;font-size:14px;line-height:1.6}
+.away{position:relative;display:flex;align-items:center;gap:10px;margin-top:12px;padding:9px 11px;border-radius:14px 10px 15px 9px;background:rgba(255,255,255,.65);font-size:13.5px;color:var(--soft)}
+.away i{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:1.2px solid rgba(75,64,57,.3);opacity:.55;position:relative}
+.away i::after{content:"";position:absolute;left:-2px;right:-2px;top:50%;height:1.4px;background:var(--soft);transform:rotate(-35deg)}
+.season{position:relative;margin:12px 0 0;text-align:center;font-size:14px;color:#9a7b54}
+.h2{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font-size:18px;letter-spacing:.08em}
+.h2 .ic{color:var(--gold)}
+.ds{display:flex;flex-direction:column;gap:12px}
+.d{padding:14px;border:1.5px solid var(--line);border-radius:20px 14px 22px 13px;background:#fff;box-shadow:3px 4px 0 var(--sand);animation:pop .3s ease-out both}
+.d:nth-child(2){animation-delay:.06s}.d:nth-child(3){animation-delay:.12s}
+.d.hot{border-color:var(--rose);background:linear-gradient(160deg,#fff,#fbf1ee)}
+.d-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.d-top b{font-size:17px;letter-spacing:.06em}
+.badge{font-size:12px;padding:2px 9px;border-radius:10px 7px 11px 6px;background:var(--rose);color:#fff;margin-left:6px;vertical-align:2px}
+.price{font-size:16px;white-space:nowrap}
+.price small{font-size:12px;color:var(--soft)}
+.hand{display:flex;justify-content:center;align-items:flex-end;gap:9px;margin:12px 0 10px;height:58px}
+.nail{position:relative;width:26px;border-radius:13px 13px 9px 9px/17px 17px 9px 9px;border:1.3px solid rgba(75,64,57,.4);background-image:linear-gradient(118deg,transparent 28%,rgba(255,255,255,.55) 46%,rgba(255,255,255,.1) 56%,transparent 70%)}
+.nail:nth-child(1){height:40px}.nail:nth-child(2){height:52px}.nail:nth-child(3){height:58px}.nail:nth-child(4){height:52px}.nail:nth-child(5){height:36px;width:22px}
+.nail.flat{background-image:none}
+.nail .gem{position:absolute;left:50%;top:9px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e9e2d6 60%,#cfc3b2);box-shadow:0 0 0 1px rgba(75,64,57,.15)}
+.nail .tip{position:absolute;left:0;right:0;top:0;height:11px;border-radius:13px 13px 40% 40%/17px 17px 60% 60%;background:rgba(255,255,255,.85)}
+.d p{margin:0 0 12px;font-size:14.5px;line-height:1.6;text-align:center}
+.book{display:block;width:100%;padding:11px;text-align:center;text-decoration:none;color:var(--ink);font-size:16px;letter-spacing:.12em;border:1.5px solid var(--line);border-radius:15px 11px 16px 10px;background:var(--paper);cursor:pointer;transition:transform .12s}
+.d.hot .book{background:var(--rose);border-color:#b07466;color:#fff}
+.book:active{transform:scale(.97)}
+.again{display:block;margin:20px auto 0;padding:8px 18px;border:1.3px dashed #b9aa9b;border-radius:14px 10px 15px 9px;background:transparent;color:var(--soft);font-size:15px;cursor:pointer}
+.err{text-align:center;color:#b5655a;font-size:14px}
+.load{display:flex;align-items:center;justify-content:center;gap:10px;padding:26px 0;color:var(--soft)}
+.spin{width:20px;height:20px;border-radius:50%;border:2.4px solid #e6dccd;border-top-color:var(--gold);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M6.4 11Q12 10.4 17.6 11L17.4 19.6Q12 20.2 6.6 19.6Z"/><path d="M8.6 10.8V8.2C8.6 4.6 15.4 4.6 15.4 8.2V10.8"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5C12.6 8.6 14 10.6 19.6 12 14 13.2 12.6 15.4 12 20.5 11.4 15.4 10 13.2 4.4 12 10 10.6 11.4 8.6 12 3.5Z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M15.6 4.4C10.6 4.8 7.6 8.4 7.8 12.6 8 16.8 11.6 19.8 16 19.4 13.4 18 11.8 15.2 12 12 12.2 8.8 13.6 6.2 15.6 4.4Z"/></symbol>
+</svg>
+
+<main class="card">
+  <header class="head">
+    <div class="eyebrow">FIVE ELEMENTS</div>
+    <h1><span>五行幸運色</span></h1>
+    <svg class="orn" viewBox="0 0 176 16" aria-hidden="true"><path d="M4 9Q26 4 58 8T80 8"/><path d="M96 8Q122 12 152 8T172 9"/><path d="M88 2C88.6 6 90 7.4 94 8 90 8.7 88.6 10 88 14 87.4 10 86 8.7 82 8 86 7.4 87.4 6 88 2Z" fill="#fff6d8"/></svg>
+    <div class="dots" aria-hidden="true"><i style="background:#2f5a46"></i><i style="background:#a8283a"></i><i style="background:#cdb39a"></i><i style="background:#f1ede6"></i><i style="background:#1f2b4d"></i></div>
+  </header>
+
+  <section class="form" id="form">
+    <div class="f">
+      <label>出生日期</label>
+      <div class="three"><select id="by" aria-label="年"></select><select id="bm" aria-label="月"></select><select id="bd" aria-label="日"></select></div>
+    </div>
+    <div class="f">
+      <label>出生時間<small>不知道可以略過</small></label>
+      <div class="two"><select id="bh" aria-label="時"></select><select id="bi" aria-label="分"></select></div>
+    </div>
+    <div class="safe"><svg class="ic"><use href="#i-lock"/></svg>生日只在你的手機計算，不會上傳</div>
+    <button class="go" type="button" id="goBtn"><svg class="ic"><use href="#i-spark"/></svg>看我的幸運色</button>
+    <div class="err" id="err" hidden></div>
+  </section>
+
+  <section id="out" hidden></section>
+</main>
+
+<script src="lib/lunar.js"></script>
+<script src="wuxing-engine.js"></script>
+<script>
+"use strict";
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
+const BOOK_LIFF="https://liff.line.me/2011884932-heTsoGVG";
+const CFG_KEY="nail_wx_cfg_v1"; // 只暫存「五行設定」（顏色、文字），不存任何生日資料
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cfg={};try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||"null");if(c&&typeof c==="object")cfg=c}catch(_){}
+
+/* 下拉選單 */
+(function(){
+  const now=new Date(),Y=now.getFullYear();
+  $("by").innerHTML='<option value="">年</option>'+Array.from({length:91},(_,i)=>Y-i).map(y=>`<option value="${y}">${y}</option>`).join("");
+  $("bm").innerHTML='<option value="">月</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1} 月</option>`).join("");
+  $("bh").innerHTML='<option value="">不知道</option>'+Array.from({length:24},(_,i)=>`<option value="${i}">${pad(i)} 時</option>`).join("");
+  $("bi").innerHTML=["00","10","20","30","40","50"].map(m=>`<option value="${+m}">${m} 分</option>`).join("");
+  const days=()=>{const y=+$("by").value||2000,m=+$("bm").value||1,n=new Date(y,m,0).getDate(),v=$("bd").value;
+    $("bd").innerHTML='<option value="">日</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1} 日</option>`).join("");if(v&&+v<=n)$("bd").value=v};
+  days();$("by").onchange=days;$("bm").onchange=days;
+  $("bh").onchange=()=>{$("bi").disabled=$("bh").value===""};$("bi").disabled=true;
+})();
+
+/* 讀最新的五行設定（顏色、文字、設計費都可以在後台改） */
+const cfgReady=fetch(SCRIPT_URL,{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d&&d.wuxing&&typeof d.wuxing==="object"){cfg=d.wuxing;try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg))}catch(_){}}}).catch(()=>{});
+
+$("goBtn").onclick=async()=>{
+  const y=+$("by").value,m=+$("bm").value,d=+$("bd").value,h=$("bh").value;
+  $("err").hidden=true;
+  if(!y||!m||!d){$("err").textContent="請選擇出生的年、月、日";$("err").hidden=false;return}
+  const out=$("out");out.hidden=false;out.innerHTML='<div class="load"><i class="spin"></i>正在看你的幸運色</div>';
+  await Promise.race([cfgReady,new Promise(r=>setTimeout(r,2500))]);
+  let r;try{r=WX.analyze({y,m,d,hour:h===""?null:+h,minute:+$("bi").value||0},cfg)}catch(e){out.innerHTML='<div class="err">計算時出了點問題，請再試一次</div>';return}
+  render(r);
+};
+
+function nails(kind,c1,c2,styles){
+  const st=new Set(styles),n=[];
+  for(let i=0;i<5;i++){
+    let col=c1.hex,cls="nail",inner="";
+    if(kind!=="balance"&&(i===3||(kind==="season"&&i===1)))col=c2.hex;
+    if(kind==="balance")cls+=" flat";
+    if(kind==="season"&&st.has("小飾品/貼紙")&&i===2)inner='<i class="gem"></i>';
+    if(kind==="season"&&st.has("法式")&&i!==3)inner='<i class="tip"></i>';
+    n.push(`<i class="${cls}" style="background-color:${col}">${inner}</i>`);
+  }
+  return n.join("");
+}
+function bookUrl(r,x){
+  const q=new URLSearchParams({wx:x.key,c1:x.main,n:x.title,cn:x.colors.map(c=>c.name).join("＋"),hx:x.colors.map(c=>c.hex).join(","),dm:r.dayMaster});
+  if(x.jump)q.set("c2",x.jump);if(x.styles.length)q.set("st",x.styles.join(","));
+  const inLine=/\bLine\//i.test(navigator.userAgent);
+  return (inLine?BOOK_LIFF+"?":"index.html?")+q.toString();
+}
+function render(r){
+  const M=new Date(Date.now()+8*3600e3).getUTCMonth()+1,c=r.colors;
+  const out=$("out");
+  out.innerHTML=`<div class="res">
+    <div class="lucky" style="--glow:${esc(c.main.hex)}">
+      <div class="l-top"><b>${M} 月幸運色</b><span class="tag">日主 ${esc(r.dayMaster)}</span></div>
+      <div class="big"><i class="sw" style="background-color:${esc(c.main.hex)}"></i><div><div class="nm">${esc(c.main.name)}</div><p>${esc(r.text.main)}</p></div></div>
+      <div class="sub"><i class="sw" style="background-color:${esc(c.accent.hex)}"></i><div><div class="k">點綴色</div><div class="nm">${esc(c.accent.name)}</div><p>${esc(r.text.accent)}</p></div></div>
+      <div class="away"><i style="background-color:${esc(c.avoid.hex)}"></i><span>${esc(r.text.avoid)}</span></div>
+      <p class="season"><svg class="ic" style="width:15px;height:15px;color:#c9a55e"><use href="#i-moon"/></svg> ${esc(r.text.season)}</p>
+    </div>
+    <div class="h2"><svg class="ic"><use href="#i-spark"/></svg>用幸運色做的款式</div>
+    <div class="ds">${[r.designs[1],r.designs[0],r.designs[2]].map(x=>`
+      <div class="d${x.key==="main"?" hot":""}">
+        <div class="d-top"><b>${esc(x.title)}${x.key==="main"?'<span class="badge">推薦</span>':""}</b><span class="price">NT$ ${x.price.toLocaleString("en-US")} <small>起</small></span></div>
+        <div class="hand">${nails(x.key,x.colors[0],x.colors[1]||x.colors[0],x.styles)}</div>
+        <p>${esc(x.desc)}</p>
+        <a class="book" href="${esc(bookUrl(r,x))}">就做這款</a>
+      </div>`).join("")}</div>
+    <button class="again" type="button" id="againBtn">重新輸入</button>
+  </div>`;
+  $("againBtn").onclick=()=>{["by","bm","bd","bh"].forEach(i=>$(i).value="");$("bi").value="0";$("bi").disabled=true;$("out").hidden=true;$("out").innerHTML="";scrollTo({top:0,behavior:"smooth"})};
+  $("form").hidden=true;
+  out.querySelector(".res").scrollIntoView({behavior:"smooth",block:"start"});
+  $("againBtn").addEventListener("click",()=>{$("form").hidden=false});
+}
+</script>
+</body>
+</html>

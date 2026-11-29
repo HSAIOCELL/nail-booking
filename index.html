@@ -217,6 +217,12 @@ select:disabled{opacity:.6}
 .sending{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(251,248,241,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:fadein .15s ease-out}
 .sending-c{display:flex;align-items:center;gap:10px;padding:14px 22px;background:var(--paper);border:1.6px solid var(--line);border-radius:20px 14px 22px 13px;box-shadow:3px 4px 0 var(--sand);font-size:16px;letter-spacing:.1em}
 .spin{width:20px;height:20px;border-radius:50%;border:2.4px solid #e6dccd;border-top-color:#c9a55e;animation:spin .7s linear infinite}
+.wx-pick{display:flex;align-items:center;gap:12px;margin:-4px 0 16px;padding:12px 12px 12px 14px;border:1.5px solid var(--line);border-radius:18px 13px 20px 12px;background:linear-gradient(120deg,#fbf3ea,#f4e7f0);box-shadow:3px 3px 0 var(--sand);animation:pop .22s ease-out}
+.wx-sw{display:flex;flex-shrink:0}
+.wx-sw i{width:26px;height:34px;border-radius:13px 13px 9px 9px;border:1.3px solid rgba(75,64,57,.35);margin-right:-7px;box-shadow:1px 1px 0 rgba(255,255,255,.6) inset;background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%)}
+.wx-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.wx-tx small{font-size:12.5px;color:var(--soft)}
+.wx-x{flex-shrink:0;width:30px;height:30px;border:1.3px solid #cdbfae;border-radius:50%;background:#fff;color:var(--soft);font-size:16px;line-height:1;cursor:pointer}
 .tp-hint{text-align:center;color:var(--soft);font-size:14.5px;padding:6px 0}
 .price-note{text-align:center;font-size:14px;color:#9a6d1c;margin:-10px 0 14px}
 @keyframes dlgpop{from{opacity:0;transform:translateY(8px) scale(.94)}}
@@ -264,6 +270,8 @@ select:disabled{opacity:.6}
     </div>
     <div class="member" id="memberBox" hidden></div>
   </div>
+
+  <div class="wx-pick" id="wxPick" hidden></div>
 
   <div class="section">
     <div class="section-title s1-t" id="s1Head" onclick="openStep1()">Step 1. 預約日期與時間</div>
@@ -429,6 +437,10 @@ const $=id=>document.getElementById(id);
 const isObj=v=>v&&typeof v==="object"&&!Array.isArray(v);
 let bAnchor="2026-10-23",bGroup="B",bType="夜班",bMonthly={},bSched={},bookings=[],calY=0,calM=0,showJump=false,showStyle=false,needRemoval=false;
 let member=null,coupons=[],selCoupon="",basePrice=0;
+/* 從五行幸運色頁帶過來的款式 */
+let bWx={},wxSel=null,wxDm="";
+const WX_FEE_DEF={balance:100,main:300,season:500};
+const wxFee=()=>{if(!wxSel)return 0;const f=isObj(bWx.fees)?bWx.fees:{},v=Number(f[wxSel.key]);return Number.isFinite(v)&&v>=0&&v<=10000?v:WX_FEE_DEF[wxSel.key]};
 
 /* 輸入淨化：去控制字元、限長、移除開頭的 = + - @（防 Google Sheets 公式注入） */
 function cleanText(v,max){return String(v||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,max).replace(/^[=+\-@]+/,"")}
@@ -436,7 +448,7 @@ function flash(el){try{el.animate([{transform:"scale(1)"},{transform:"scale(1.02
 
 document.addEventListener("DOMContentLoaded",()=>{
   const d=new Date().getDate(); if(d>=15&&d<=20)$("frontendReminder").style.display="block";
-  memberFromCache(); initLiff(); loadCache(); initCal(); fetchBackend();
+  memberFromCache(); initLiff(); loadCache(); initCal(); initWx(); fetchBackend();
 });
 window.addEventListener("pageshow",()=>{const b=document.querySelector(".submit-btn");if(b){b.textContent="送出預約";b.disabled=false}});
 
@@ -449,6 +461,35 @@ function applyData(d){
   if(isObj(d.schedules))bSched=d.schedules;
   if(isObj(d.monthlyShiftTypes))bMonthly=d.monthlyShiftTypes;
   if(Array.isArray(d.bookings))bookings=d.bookings.filter(isObj);
+  if(isObj(d.wuxing)){bWx=d.wuxing;if(wxSel){renderWx();calculateTotal()}}
+}
+function initWx(){
+  if(wxSel)return;
+  let q;try{q=new URLSearchParams(location.search)}catch(_){return}
+  const k=q.get("wx"),title=k==="season"?q.get("n"):({balance:"平衡款",main:"本月主推款"})[k];
+  if(!k||!title||(k==="season"&&!/^[春夏秋冬]季限定款$/.test(title)))return;
+  const opt=v=>[...$("mainColor").options].some(o=>o.value===v&&v);
+  const c1=q.get("c1")||"",c2=q.get("c2")||"";if(!opt(c1))return;
+  const ok=new Set([...document.querySelectorAll('input[name="style"]')].map(x=>x.value));
+  const st=(q.get("st")||"").split(",").filter(x=>ok.has(x)).slice(0,4);
+  const dm=q.get("dm")||"";if(/^[甲乙丙丁戊己庚辛壬癸][木火土金水]$/.test(dm))wxDm=dm;
+  wxSel={key:k,title,names:cleanText(q.get("cn")||"",40),hex:(q.get("hx")||"").split(",").filter(h=>/^#[0-9a-fA-F]{6}$/.test(h)).slice(0,2)};
+  $("mainColor").value=c1;onMainColorChange();
+  if(c2&&[...$("jumpColor").options].some(o=>o.value===c2)){if(!showJump)toggleOption("jumpColorSection");$("jumpColor").value=c2}
+  if(st.length){if(!showStyle)toggleOption("styleSection");setStyleType("partial");document.querySelectorAll('input[name="style"]').forEach(c=>{c.checked=st.includes(c.value)})}
+  onSelectionChange();renderWx();
+}
+function renderWx(){
+  const b=$("wxPick");if(!wxSel){b.hidden=true;return}
+  b.hidden=false;b.textContent="";
+  const sw=document.createElement("span");sw.className="wx-sw";(wxSel.hex.length?wxSel.hex:["#d8c08a"]).forEach(h=>{const i=document.createElement("i");i.style.backgroundColor=h;sw.appendChild(i)});
+  const tx=document.createElement("span");tx.className="wx-tx";
+  const t1=document.createElement("b");t1.textContent="五行幸運色・"+wxSel.title;
+  const t2=document.createElement("small");t2.textContent=wxSel.names||"";
+  const t3=document.createElement("small");t3.textContent="設計費 +NT$ "+wxFee();
+  tx.append(t1);if(wxSel.names)tx.append(t2);tx.append(t3);
+  const x=document.createElement("button");x.type="button";x.className="wx-x";x.textContent="×";x.setAttribute("aria-label","取消五行款");x.onclick=()=>{wxSel=null;renderWx();calculateTotal()};
+  b.append(sw,tx,x);
 }
 function loadCache(){try{const d=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(isObj(d)){d.bookings=undefined;applyData(d)}}catch(e){}}
 function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({anchorDate:bAnchor,shiftGroup:bGroup,shiftType:bType,schedules:bSched,monthlyShiftTypes:bMonthly}))}catch(e){}}
@@ -466,6 +507,7 @@ async function initLiff(){
   if(typeof liff==="undefined")return;
   try{
     await liff.init({liffId:LIFF_ID});
+    initWx(); // LINE 打開時參數會在 init 之後才回到網址上
     if(liff.isLoggedIn()){
       joinMember(); // 跟取得暱稱同時進行，不用等
       const p=await liff.getProfile(),n=$("customerName");n.value=cleanText(p.displayName,30);n.readOnly=true;n.style.background="#f5f2ed";
@@ -733,6 +775,7 @@ function calculateTotal(){
   const ti=document.querySelector('input[name="styleType"]:checked'),type=ti?ti.value:"";
   if(needRemoval)t+=(main||jump||showStyle)?150:200;
   if(main)t+=700;if(jump)t+=50;
+  if(wxSel&&main)t+=wxFee();
   if(showStyle&&type){
     const n=document.querySelectorAll(`input[name="${type==="partial"?"style":"fullStyle"}"]:checked`).length;
     if(type==="partial"){t+=n*50;if($("customStyleCb").checked)t+=30}else{t+=50+n*50;if($("fullCustomStyleCb").checked)t+=30}
@@ -778,12 +821,14 @@ async function sendBooking(){
     if(custom)lines.push(`  - 指定圖案細節：${custom}`);
   }
   items.push(`色調風格: ${tone}`);lines.push(`• 色調風格：${tone}`);
+  if(wxSel&&main){items.push(`五行設計: ${wxSel.title}`);lines.push(`• 五行設計：${wxSel.title}${wxSel.names?`（${wxSel.names}）`:""}`)}
   const total=parseInt($("totalPrice").textContent,10)||0;
   const cp=coupons.find(x=>x.id===selCoupon);
   if(cp&&basePrice<(+cp.minSpend||0)){alert(`「${cp.title}」要消費滿 NT$ ${cp.minSpend} 才能使用，\n請取消選擇這張折價券，或再加選項目。`);return}
   const data={bookingId:"M"+Array.from(crypto.getRandomValues(new Uint8Array(4)),b=>pad(b.toString(16))).join(""),customerName:name,date,time:`${h}:${m}`,items:items.join(" / "),totalPrice:total};
   try{if(typeof liff!=="undefined"&&liff.isLoggedIn())data.idToken=liff.getIDToken()||""}catch(e){}
   if(cp&&data.idToken)data.couponId=cp.id;
+  if(wxDm&&data.idToken)data.dayMaster=wxDm;
   btn.textContent="預約送出中...";btn.disabled=true;$("sending").hidden=false;
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
   try{
