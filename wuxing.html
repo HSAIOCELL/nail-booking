@@ -191,6 +191,8 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
 const BOOK_LIFF="https://liff.line.me/2011884932-heTsoGVG";
+const ymNow=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")};
+const PAID_KEY="nail_wx_paid_v1";let lastIn=null;
 const BIRTH_KEY="nail_wx_birth_v1"; // 客人勾「記住我的生日」才存，只在他自己的手機
 const CFG_KEY="nail_wx_cfg_v1"; // 只暫存「五行設定」（顏色、文字），不存任何生日資料
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
@@ -213,6 +215,10 @@ let cfg={};try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||"null");if(c&&t
     if(b&&b.y&&b.m&&b.d){$("by").value=b.y;$("bm").value=b.m;days();$("bd").value=b.d;$("bh").value=b.h??"";$("bi").disabled=$("bh").value==="";$("bi").value=b.mi||0;
       document.querySelectorAll(".sx button").forEach(x=>x.classList.toggle("on",x.dataset.g===String(b.g??0)));$("remember").checked=true}}catch(_){}
   window.__autoCalc=/[?&]auto=1/.test(location.search)&&$("remember").checked; // 從預約頁點回來、又有記住生日 → 直接顯示結果
+  try{const q=JSON.parse(localStorage.getItem(PAID_KEY)||"null"); // 這個月已解鎖過 → 打開就直接顯示付費結果
+    if(q&&q.ym===ymNow()&&q.y&&q.m&&q.d){$("by").value=q.y;$("bm").value=q.m;days();$("bd").value=q.d;$("bh").value=q.h??"";$("bi").disabled=$("bh").value==="";$("bi").value=q.mi||0;
+      document.querySelectorAll(".sx button").forEach(x=>x.classList.toggle("on",x.dataset.g===String(q.g??0)));window.__autoCalc=true}
+    else if(q)localStorage.removeItem(PAID_KEY)}catch(_){}
 })();
 
 /* 讀最新的五行設定（顏色、文字、設計費都可以在後台改） */
@@ -228,6 +234,7 @@ $("goBtn").onclick=async()=>{
   await Promise.race([cfgReady,new Promise(r=>setTimeout(r,2500))]);
   const g=+(document.querySelector(".sx .on")||{dataset:{g:0}}).dataset.g;
   try{if($("remember").checked)localStorage.setItem(BIRTH_KEY,JSON.stringify({y,m,d,h,mi:+$("bi").value||0,g}));else localStorage.removeItem(BIRTH_KEY)}catch(_){}
+  lastIn={y,m,d,h,mi:+$("bi").value||0,g};
   let r;try{r=WX.analyze({y,m,d,hour:h===""?null:+h,minute:+$("bi").value||0,gender:g},cfg)}catch(e){out.innerHTML='<div class="err">計算時出了點問題，請再試一次</div>';return}
   render(r);
 };
@@ -322,7 +329,6 @@ function report(r){
     <p class="school">八字有很多流派，同一張命盤在不同流派可能會有不同的看法。這裡使用的是<b>子平八字</b>。</p>
   </div>`;
 }
-const ymNow=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")};
 const UNLOCK_KEY="nail_wx_unlock_v1",chartKey=r=>Object.values(r.pillars).join("")+(r.dayun&&r.dayun.current?r.dayun.current.gz:"");
 function isUnlocked(r){try{const u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||"null");return !!u&&u.ym===ymNow()&&u.k===chartKey(r)}catch(_){return false}}
 function feeOf(r,k){const v=Number(((r.cfg||{}).fees||{})[k]);return Number.isFinite(v)&&v>=0?v:200}
@@ -355,13 +361,16 @@ function renderBasic(r){
   $("form").hidden=true;
   out.querySelector(".res").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function bindAgain(){$("againBtn").onclick=()=>{["by","bm","bd","bh"].forEach(i=>$(i).value="");$("bi").value="0";$("bi").disabled=true;$("out").hidden=true;$("out").innerHTML="";$("form").hidden=false;scrollTo({top:0,behavior:"smooth"})}}
+function bindAgain(){$("againBtn").onclick=()=>{try{localStorage.removeItem(PAID_KEY)}catch(_){}["by","bm","bd","bh"].forEach(i=>$(i).value="");$("bi").value="0";$("bi").disabled=true;$("out").hidden=true;$("out").innerHTML="";$("form").hidden=false;scrollTo({top:0,behavior:"smooth"})}}
 function saveLucky(r){ // 解鎖後才存：本月幸運色系和日主（不存生日），預約頁會依有沒有選到幸運色系加五行費用
   const ym=ymNow(),c=r.colors;
   try{localStorage.setItem("nail_wx_lucky_v2",JSON.stringify({ym,colors:[c.main.booking,c.accent.booking],names:c.main.name+"＋"+c.accent.name,hex:[c.main.hex,c.accent.hex],dm:r.dayMaster}))}catch(_){}
 }
+/* 已解鎖（付費）的結果：這個月內回來都能再看，不用重新輸入（只存在這支手機，下個月自動失效） */
+function keepPaid(){try{if(lastIn)localStorage.setItem(PAID_KEY,JSON.stringify({ym:ymNow(),...lastIn}))}catch(_){}}
 function render(r){
   if(!isUnlocked(r))return renderBasic(r);
+  keepPaid();
   saveLucky(r);
   const M=new Date(Date.now()+8*3600e3).getUTCMonth()+1,c=r.colors;
   const out=$("out");
