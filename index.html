@@ -478,7 +478,7 @@ let bAnchor="2026-10-23",bGroup="B",bType="夜班",bMonthly={},bSched={},booking
 let member=null,coupons=[],selCoupon="",basePrice=0;
 /* 從五行幸運色頁帶過來的款式 */
 let bWx={},wxSel=null,wxDm="";
-const wxFee=()=>{if(!wxSel)return 0;const f=isObj(bWx.fees)?bWx.fees:{},v=Number(f.color);return Number.isFinite(v)&&v>=0&&v<=10000?v:200};
+const wxFee=()=>{if(!wxSel)return 0;const k=wxSel.key==="reading"?"reading":"color",f=isObj(bWx.fees)?bWx.fees:{},v=Number(f[k]);return Number.isFinite(v)&&v>=0&&v<=10000?v:(k==="color"?200:100)};
 
 /* 輸入淨化：去控制字元、限長、移除開頭的 = + - @（防 Google Sheets 公式注入） */
 function cleanText(v,max){return String(v||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,max).replace(/^[=+\-@]+/,"")}
@@ -503,7 +503,7 @@ function applyData(d){
   if(isObj(d.wuxing)){bWx=d.wuxing;if(wxSel){renderWx();calculateTotal()}}
 }
 /* 五行：算過的人（同一支手機、同一個月），只要選到當月幸運色系，就自動加五行設計費 */
-const LUCKY_KEY="nail_wx_lucky_v1"; // 只存「本月幸運色系＋日主」，不存生日
+const LUCKY_KEY="nail_wx_lucky_v2"; // 五行頁「解鎖」後才有：本月幸運色系＋日主，不存生日
 const ymNow=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)};
 const isColor=v=>!!v&&[...$("mainColor").options].some(o=>o.value===v);
 function loadLucky(){
@@ -516,8 +516,9 @@ function autoWx(){
   const L=loadLucky(),main=$("mainColor").value,jump=showJump?$("jumpColor").value:"";
   const hit=!!(L&&main&&(L.colors.includes(main)||(jump&&L.colors.includes(jump))));
   const was=!!wxSel;
-  wxSel=hit?{key:"color",title:"五行色系",st:[],names:L.names,hex:L.hex}:null;wxDm=hit?L.dm:"";
-  if(hit||was)renderWx();
+  /* 解鎖過＝同意付五行費用：選到幸運色系 +200，沒選到 +100 */
+  wxSel=L?(hit?{key:"color",title:"五行色系",st:[],names:L.names,hex:L.hex}:{key:"reading",title:"五行解析",st:[],names:L.names,hex:L.hex}):null;wxDm=L?L.dm:"";
+  if(L||was)renderWx();
 }
 function initWx(){
   let q;try{q=new URLSearchParams(location.search)}catch(_){return}
@@ -535,7 +536,7 @@ function renderWx(){
   b.hidden=false;b.textContent="";
   const sw=document.createElement("span");sw.className="wx-sw";(wxSel.hex.length?wxSel.hex:["#d8c08a"]).forEach(h=>{const i=document.createElement("i");i.style.backgroundColor=h;sw.appendChild(i)});
   const tx=document.createElement("span");tx.className="wx-tx";
-  const t1=document.createElement("b");t1.textContent="五行幸運色";
+  const t1=document.createElement("b");t1.textContent=wxSel.key==="reading"?"五行解析（未選幸運色系）":"五行幸運色";
   const t2=document.createElement("small");t2.textContent=wxSel.names||"";
   const t3=document.createElement("small");t3.textContent="設計費 +NT$ "+wxFee();
   tx.append(t1);if(wxSel.names)tx.append(t2);tx.append(t3);
@@ -956,7 +957,7 @@ async function sendBooking(){
   try{if(typeof liff!=="undefined"&&liff.isLoggedIn())data.idToken=liff.getIDToken()||""}catch(e){}
   if(cp&&data.idToken)data.couponId=cp.id;
   if(wxDm&&data.idToken)data.dayMaster=wxDm;
-  if(wxSel&&main)data.wx={names:wxSel.names||"",hex:wxSel.hex||[],st:wxSel.st||[]};
+  if(wxSel&&main&&wxSel.key==="color")data.wx={names:wxSel.names||"",hex:wxSel.hex||[],st:wxSel.st||[]};
   btn.textContent="預約送出中...";btn.disabled=true;$("sending").hidden=false;
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
   try{
@@ -966,7 +967,7 @@ async function sendBooking(){
     $("sending").hidden=true;
     if(res.result!=="success"){alert(res.message||"送出失敗，請再試一次或直接聯繫官方 LINE。");btn.textContent="送出預約";btn.disabled=false;fetchBackend();return}
     const finalTotal=Number.isFinite(res.totalPrice)?res.totalPrice:total;
-    saveMine({id:String(res.bookingId||""),date,time:`${h}:${m}`,items:items.join(" / "),price:finalTotal,discount:res.discount||0,status:"預約中",wx:wxSel&&main?{key:wxSel.key,names:wxSel.names||"",hex:wxSel.hex||[],st:wxSel.st||[]}:null});
+    saveMine({id:String(res.bookingId||""),date,time:`${h}:${m}`,items:items.join(" / "),price:finalTotal,discount:res.discount||0,status:"預約中",wx:wxSel&&main&&wxSel.key==="color"?{key:wxSel.key,names:wxSel.names||"",hex:wxSel.hex||[],st:wxSel.st||[]}:null});
     if(res.discount>0&&cp){lines.push(`• 折價券：${cp.title}（−NT$ ${res.discount}）`);coupons=coupons.filter(x=>x.id!==cp.id);selCoupon=""}
     const msg=`【美甲服務預約單】\n----------------------------\n${lines.join("\n")}\n----------------------------\n預計總金額：NT$ ${finalTotal} 元`;
     /* 從官方帳號聊天室打開（連結帶 ?chat=oa）→ 用客人自己的 LINE 自動傳出預約單，不花官方帳號額度 */

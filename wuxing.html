@@ -96,6 +96,18 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 .school{margin:4px 0 12px!important;padding:9px 11px;border-radius:12px;background:#f6f3ee;font-size:13px!important;color:var(--soft);line-height:1.6!important}
 .rem{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;cursor:pointer}
 .rem input{width:19px;height:19px;margin:0;accent-color:#c98f80}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chips2 span{padding:5px 12px;border-radius:12px 8px 13px 8px;background:#fdfbf7;border:1.2px solid #e0d6c8;font-size:14px}
+.lock{margin-top:14px;padding:18px 16px 16px;text-align:center;border:1.6px solid var(--line);border-radius:22px 16px 24px 15px;background:linear-gradient(160deg,#fffdf8,#f5ecf3 60%,#eef2e6);box-shadow:4px 5px 0 var(--sand)}
+.lk-ic{width:46px;height:46px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#fff;border:1.4px solid #d8cdbd}
+.lk-ic .ic{width:22px;height:22px;color:var(--gold)}
+.lk-t{display:block;font-size:18px;letter-spacing:.1em;margin-bottom:10px}
+.lock ul{margin:0 auto 10px;padding:0;list-style:none;font-size:14.5px;line-height:1.9;color:var(--soft)}
+.lock ul li::before{content:"✦ ";color:var(--gold)}
+.lk-p{margin:0 0 12px;font-size:13.5px;color:#9a7b54}
+.lk-ok p{margin:0 0 10px;font-size:14.5px;line-height:1.7}
+.lk-ok .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lk-ok .again{margin:0}
 .sx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sx button{padding:10px;border:1.5px solid var(--line);border-radius:14px 10px 15px 11px/11px 15px 10px 14px;background:#fff;font:inherit;font-size:16px;color:var(--ink)}
 .sx button.on{background:var(--blush);border-color:var(--rose);box-shadow:2px 3px 0 var(--sand)}
@@ -174,7 +186,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220d"></script>
+<script src="wuxing-engine.js?v=20261220e"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -308,11 +320,44 @@ function report(r){
     <p class="school">八字有很多流派，同一張命盤在不同流派可能會有不同的看法。這裡使用的是<b>子平八字</b>。</p>
   </div>`;
 }
-function saveLucky(r){ // 只存本月幸運色系和日主（不存生日），預約頁選到這些色系會自動加五行設計費
-  const d=new Date(Date.now()+8*3600e3),ym=d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0"),c=r.colors;
-  try{localStorage.setItem("nail_wx_lucky_v1",JSON.stringify({ym,colors:[c.main.booking,c.accent.booking],names:c.main.name+"＋"+c.accent.name,hex:[c.main.hex,c.accent.hex],dm:r.dayMaster}))}catch(_){}
+const ymNow=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")};
+const UNLOCK_KEY="nail_wx_unlock_v1",chartKey=r=>Object.values(r.pillars).join("")+(r.dayun&&r.dayun.current?r.dayun.current.gz:"");
+function isUnlocked(r){try{const u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||"null");return !!u&&u.ym===ymNow()&&u.k===chartKey(r)}catch(_){return false}}
+function feeOf(r,k){const v=Number(((r.cfg||{}).fees||{})[k]);return Number.isFinite(v)&&v>=0?v:(k==="color"?200:100)}
+/* 免費：只看八字、日主這些基本資訊；解鎖（同意付費）才看幸運色和完整解析 */
+function renderBasic(r){
+  const out=$("out"),P=r.pillars;
+  const pz=[["年柱",P.year],["月柱",P.month],["日柱",P.day],["時柱",P.time]].map(([k,gz],i)=>gz?`<div${i===2?' class="me"':""}><small>${k}</small><span style="color:${ELC[GE[gz[0]]]}">${esc(gz[0])}</span><span style="color:${ELC[GE[gz[1]]]}">${esc(gz[1])}</span><em>${i===2?"日主":""}</em></div>`:`<div><small>${k}</small><span style="color:#cfc6b8">－</span><span style="color:#cfc6b8">－</span><em>沒填時辰</em></div>`).join("");
+  const f1=feeOf(r,"color"),f2=feeOf(r,"reading");
+  out.innerHTML=`<div class="res">
+    <div class="rp"><div class="rp-s"><div class="rp-t"><i></i>你的八字</div>
+      <div class="pz">${pz}</div>
+      <div class="chips2"><span>日主 <b style="color:${ELC[r.dmEl]}">${esc(r.dayMaster)}</b></span><span>${esc(r.pattern)}</span>${r.geju?`<span>${esc(r.geju)}</span>`:""}${r.dayun&&r.dayun.current?`<span>大運 ${esc(r.dayun.current.gz)}</span>`:""}</div>
+    </div></div>
+    <div class="lock">
+      <div class="lk-ic"><svg class="ic"><use href="#i-lock"/></svg></div>
+      <b class="lk-t">解鎖本月幸運色與完整解析</b>
+      <ul><li>本月幸運色、點綴色、要避開的顏色</li><li>日主、格局、身強身弱的意思</li><li>喜用神與忌神</li><li>大運、今年、這個月對你的影響</li></ul>
+      <p class="lk-p">預約時選幸運色系 +NT$ ${f1}<br>選其他顏色 +NT$ ${f2}</p>
+      <button class="go" type="button" id="unlockBtn">解鎖</button>
+      <div class="lk-ok" id="unlockAsk" hidden><p>解鎖後，這次預約會加收五行費用：選幸運色系 +NT$ ${f1}，選其他顏色 +NT$ ${f2}。</p><div class="two"><button type="button" class="again" id="unlockNo">先不要</button><button type="button" class="go" id="unlockYes">確定解鎖</button></div></div>
+    </div>
+    <button class="again" type="button" id="againBtn">重新輸入</button>
+  </div>`;
+  $("unlockBtn").onclick=()=>{$("unlockBtn").hidden=true;$("unlockAsk").hidden=false};
+  $("unlockNo").onclick=()=>{$("unlockBtn").hidden=false;$("unlockAsk").hidden=true};
+  $("unlockYes").onclick=()=>{try{localStorage.setItem(UNLOCK_KEY,JSON.stringify({ym:ymNow(),k:chartKey(r)}))}catch(_){}render(r)};
+  bindAgain();
+  $("form").hidden=true;
+  out.querySelector(".res").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function bindAgain(){$("againBtn").onclick=()=>{["by","bm","bd","bh"].forEach(i=>$(i).value="");$("bi").value="0";$("bi").disabled=true;$("out").hidden=true;$("out").innerHTML="";$("form").hidden=false;scrollTo({top:0,behavior:"smooth"})}}
+function saveLucky(r){ // 解鎖後才存：本月幸運色系和日主（不存生日），預約頁會依有沒有選到幸運色系加五行費用
+  const ym=ymNow(),c=r.colors;
+  try{localStorage.setItem("nail_wx_lucky_v2",JSON.stringify({ym,colors:[c.main.booking,c.accent.booking],names:c.main.name+"＋"+c.accent.name,hex:[c.main.hex,c.accent.hex],dm:r.dayMaster}))}catch(_){}
 }
 function render(r){
+  if(!isUnlocked(r))return renderBasic(r);
   saveLucky(r);
   const M=new Date(Date.now()+8*3600e3).getUTCMonth()+1,c=r.colors;
   const out=$("out");
@@ -335,11 +380,10 @@ function render(r){
       </div>`).join("")}</div>
     <button class="again" type="button" id="againBtn">重新輸入</button>
   </div>`;
-  $("againBtn").onclick=()=>{["by","bm","bd","bh"].forEach(i=>$(i).value="");$("bi").value="0";$("bi").disabled=true;$("out").hidden=true;$("out").innerHTML="";scrollTo({top:0,behavior:"smooth"})};
+  bindAgain();
   const dn=out.querySelector(".dy .now");if(dn)dn.parentNode.scrollLeft=Math.max(0,dn.offsetLeft-dn.parentNode.offsetLeft-70);
   $("form").hidden=true;
   out.querySelector(".res").scrollIntoView({behavior:"smooth",block:"start"});
-  $("againBtn").addEventListener("click",()=>{$("form").hidden=false});
 }
 </script>
 </body>

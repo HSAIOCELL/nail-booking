@@ -21,7 +21,7 @@
     thresholds: { congStrong: 0.8, congWeak: 0.15, neutral: 0.04, strictRoot: 1 }, // 從強、從弱、中和範圍（日主力量比例）；strictRoot=1：地支本氣有根就不算從格
     tiaohou: { need: 0.12, bonus: 1, warmAlt: "土", coolAlt: "金" },       // 調候：寒（燥）局裡火（水）低於這個比例就要補
     calendar: { ziHour: 1, dst: 1, trueSolar: 0, longitude: 121 },          // 子平曆法：ziHour 1＝23點換日（子平傳統）、0＝0點換日；dst 1＝台灣舊夏令時間自動減1小時；trueSolar 1＝用真太陽時（經度）
-    fees: { color: 200 },                                                  // 五行色系設計費（一律同價）
+    fees: { color: 200, reading: 100 },                                    // 解鎖後：選到幸運色系 color、沒選到 reading
     seasonStyles: { 春: ["暈染", "小飾品/貼紙"], 夏: ["漸層", "鏡面銀"], 秋: ["貓眼", "格紋"], 冬: ["貓眼", "小飾品/貼紙"] },
     report: {                                                              // 五行報告的白話說明（後台可改）
       stems: {
