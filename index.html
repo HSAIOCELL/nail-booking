@@ -486,7 +486,7 @@ function flash(el){try{el.animate([{transform:"scale(1)"},{transform:"scale(1.02
 
 document.addEventListener("DOMContentLoaded",()=>{
   const d=new Date().getDate(); if(d>=15&&d<=20)$("frontendReminder").style.display="block";
-  memberFromCache(); initLiff(); loadCache(); initCal(); initWx(); renderWx(); renderMyEntry(); fetchBackend();
+  memberFromCache(); initLiff(); loadCache(); initCal(); initWx(); calculateTotal(); renderWx(); renderMyEntry(); fetchBackend();
   if(SITE_NOTICE)say(SITE_NOTICE); // 開啟時的公告視窗（不要時把 SITE_NOTICE 改成 ""）
 });
 window.addEventListener("pageshow",()=>{const b=document.querySelector(".submit-btn");if(b){b.textContent="送出預約";b.disabled=false}});
@@ -502,21 +502,32 @@ function applyData(d){
   if(Array.isArray(d.bookings))bookings=d.bookings.filter(isObj);
   if(isObj(d.wuxing)){bWx=d.wuxing;if(wxSel){renderWx();calculateTotal()}}
 }
+/* 五行：算過的人（同一支手機、同一個月），只要選到當月幸運色系，就自動加五行設計費 */
+const LUCKY_KEY="nail_wx_lucky_v1"; // 只存「本月幸運色系＋日主」，不存生日
+const ymNow=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)};
+const isColor=v=>!!v&&[...$("mainColor").options].some(o=>o.value===v);
+function loadLucky(){
+  try{const L=JSON.parse(localStorage.getItem(LUCKY_KEY)||"null");
+    if(!isObj(L)||L.ym!==ymNow()||!Array.isArray(L.colors))return null;
+    const colors=L.colors.filter(isColor);if(!colors.length)return null;
+    return{colors,names:cleanText(L.names||"",40),hex:(Array.isArray(L.hex)?L.hex:[]).filter(h=>/^#[0-9a-fA-F]{6}$/.test(h)).slice(0,2),dm:/^[甲乙丙丁戊己庚辛壬癸][木火土金水]$/.test(L.dm)?L.dm:""}}catch(_){return null}
+}
+function autoWx(){
+  const L=loadLucky(),main=$("mainColor").value,jump=showJump?$("jumpColor").value:"";
+  const hit=!!(L&&main&&(L.colors.includes(main)||(jump&&L.colors.includes(jump))));
+  const was=!!wxSel;
+  wxSel=hit?{key:"color",title:"五行色系",st:[],names:L.names,hex:L.hex}:null;wxDm=hit?L.dm:"";
+  if(hit||was)renderWx();
+}
 function initWx(){
-  if(wxSel)return;
   let q;try{q=new URLSearchParams(location.search)}catch(_){return}
-  const k=q.get("wx"),title=k?"五行色系":"";
-  if(!k||!title)return;
-  const opt=v=>[...$("mainColor").options].some(o=>o.value===v&&v);
-  const c1=q.get("c1")||"",c2=q.get("c2")||"";if(!opt(c1))return;
-  const ok=new Set([...document.querySelectorAll('input[name="style"]')].map(x=>x.value));
-  const st=(q.get("st")||"").split(",").filter(x=>ok.has(x)).slice(0,4);
-  const dm=q.get("dm")||"";if(/^[甲乙丙丁戊己庚辛壬癸][木火土金水]$/.test(dm))wxDm=dm;
-  wxSel={key:k,title,st,names:cleanText(q.get("cn")||"",40),hex:(q.get("hx")||"").split(",").filter(h=>/^#[0-9a-fA-F]{6}$/.test(h)).slice(0,2)};
+  if(!q.get("wx"))return;
+  const c1=q.get("c1")||"",c2=q.get("c2")||"";if(!isColor(c1))return;
+  const dm=q.get("dm")||"";
+  try{localStorage.setItem(LUCKY_KEY,JSON.stringify({ym:ymNow(),colors:[c1,c2].filter(isColor),names:cleanText(q.get("cn")||"",40),hex:(q.get("hx")||"").split(","),dm}))}catch(_){}
   $("mainColor").value=c1;onMainColorChange();
-  if(c2&&[...$("jumpColor").options].some(o=>o.value===c2)){if(!showJump)toggleOption("jumpColorSection");$("jumpColor").value=c2}
-  if(st.length){if(!showStyle)toggleOption("styleSection");setStyleType("partial");document.querySelectorAll('input[name="style"]').forEach(c=>{c.checked=st.includes(c.value)})}
-  onSelectionChange();renderWx();
+  if(isColor(c2)&&c2!==c1){if(!showJump)toggleOption("jumpColorSection");$("jumpColor").value=c2}
+  onSelectionChange();
 }
 function renderWx(){
   const e=$("wxEntry");if(e){e.hidden=!!wxSel;if(OA_CHAT)e.href="wuxing.html?chat=oa"}
@@ -528,8 +539,7 @@ function renderWx(){
   const t2=document.createElement("small");t2.textContent=wxSel.names||"";
   const t3=document.createElement("small");t3.textContent="設計費 +NT$ "+wxFee();
   tx.append(t1);if(wxSel.names)tx.append(t2);tx.append(t3);
-  const x=document.createElement("button");x.type="button";x.className="wx-x";x.textContent="×";x.setAttribute("aria-label","取消五行款");x.onclick=()=>{wxSel=null;renderWx();calculateTotal()};
-  b.append(sw,tx,x);
+  b.append(sw,tx);
 }
 function loadCache(){try{const d=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(isObj(d)){d.bookings=undefined;applyData(d)}}catch(e){}}
 function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({anchorDate:bAnchor,shiftGroup:bGroup,shiftType:bType,schedules:bSched,monthlyShiftTypes:bMonthly}))}catch(e){}}
@@ -812,6 +822,7 @@ function drawStyle(ev){
 
 /* ---------- 金額（僅供顯示；實際金額必須由後端重算） ---------- */
 function calculateTotal(){
+  autoWx();
   let t=0;const main=$("mainColor").value!=="",jump=showJump&&$("jumpColor").value!=="";
   const ti=document.querySelector('input[name="styleType"]:checked'),type=ti?ti.value:"";
   if(needRemoval)t+=(main||jump||showStyle)?150:200;

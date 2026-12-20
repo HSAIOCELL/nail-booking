@@ -180,7 +180,12 @@ function bookUrl(r,x){
   const inLine=/\bLine\//i.test(navigator.userAgent);
   return (inLine?BOOK_LIFF+"?":"index.html?")+q.toString();
 }
+function saveLucky(r){ // 只存本月幸運色系和日主（不存生日），預約頁選到這些色系會自動加五行設計費
+  const d=new Date(Date.now()+8*3600e3),ym=d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0"),c=r.colors;
+  try{localStorage.setItem("nail_wx_lucky_v1",JSON.stringify({ym,colors:[c.main.booking,c.accent.booking],names:c.main.name+"＋"+c.accent.name,hex:[c.main.hex,c.accent.hex],dm:r.dayMaster}))}catch(_){}
+}
 function render(r){
+  saveLucky(r);
   const M=new Date(Date.now()+8*3600e3).getUTCMonth()+1,c=r.colors;
   const out=$("out");
   out.innerHTML=`<div class="res">
