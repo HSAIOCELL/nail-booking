@@ -186,7 +186,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220e"></script>
+<script src="wuxing-engine.js?v=20261220f"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -323,12 +323,14 @@ function report(r){
 const ymNow=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")};
 const UNLOCK_KEY="nail_wx_unlock_v1",chartKey=r=>Object.values(r.pillars).join("")+(r.dayun&&r.dayun.current?r.dayun.current.gz:"");
 function isUnlocked(r){try{const u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||"null");return !!u&&u.ym===ymNow()&&u.k===chartKey(r)}catch(_){return false}}
-function feeOf(r,k){const v=Number(((r.cfg||{}).fees||{})[k]);return Number.isFinite(v)&&v>=0?v:(k==="color"?200:100)}
+function feeOf(r,k){const v=Number(((r.cfg||{}).fees||{})[k]);return Number.isFinite(v)&&v>=0?v:150}
 /* 免費：只看八字、日主這些基本資訊；解鎖（同意付費）才看幸運色和完整解析 */
 function renderBasic(r){
   const out=$("out"),P=r.pillars;
   const pz=[["年柱",P.year],["月柱",P.month],["日柱",P.day],["時柱",P.time]].map(([k,gz],i)=>gz?`<div${i===2?' class="me"':""}><small>${k}</small><span style="color:${ELC[GE[gz[0]]]}">${esc(gz[0])}</span><span style="color:${ELC[GE[gz[1]]]}">${esc(gz[1])}</span><em>${i===2?"日主":""}</em></div>`:`<div><small>${k}</small><span style="color:#cfc6b8">－</span><span style="color:#cfc6b8">－</span><em>沒填時辰</em></div>`).join("");
-  const f1=feeOf(r,"color"),f2=feeOf(r,"reading");
+  const f1=feeOf(r,"color"),f2=feeOf(r,"reading"),gift=String((r.cfg||{}).gift||"");
+  const priceTxt=f1===f2?`預約時 +NT$ ${f1}${gift?`<br>選幸運色系再送${esc(gift)}`:""}`:`預約時選幸運色系 +NT$ ${f1}${gift?`（送${esc(gift)}）`:""}<br>選其他顏色 +NT$ ${f2}`;
+  const askTxt=f1===f2?`解鎖後，這次預約會加收五行費用 NT$ ${f1}${gift?`；選幸運色系再送${esc(gift)}`:""}。`:`解鎖後，這次預約會加收五行費用：選幸運色系 +NT$ ${f1}${gift?`（送${esc(gift)}）`:""}，選其他顏色 +NT$ ${f2}。`;
   out.innerHTML=`<div class="res">
     <div class="rp"><div class="rp-s"><div class="rp-t"><i></i>你的八字</div>
       <div class="pz">${pz}</div>
@@ -338,9 +340,9 @@ function renderBasic(r){
       <div class="lk-ic"><svg class="ic"><use href="#i-lock"/></svg></div>
       <b class="lk-t">解鎖本月幸運色與完整解析</b>
       <ul><li>本月幸運色、點綴色、要避開的顏色</li><li>日主、格局、身強身弱的意思</li><li>喜用神與忌神</li><li>大運、今年、這個月對你的影響</li></ul>
-      <p class="lk-p">預約時選幸運色系 +NT$ ${f1}<br>選其他顏色 +NT$ ${f2}</p>
+      <p class="lk-p">${priceTxt}</p>
       <button class="go" type="button" id="unlockBtn">解鎖</button>
-      <div class="lk-ok" id="unlockAsk" hidden><p>解鎖後，這次預約會加收五行費用：選幸運色系 +NT$ ${f1}，選其他顏色 +NT$ ${f2}。</p><div class="two"><button type="button" class="again" id="unlockNo">先不要</button><button type="button" class="go" id="unlockYes">確定解鎖</button></div></div>
+      <div class="lk-ok" id="unlockAsk" hidden><p>${askTxt}</p><div class="two"><button type="button" class="again" id="unlockNo">先不要</button><button type="button" class="go" id="unlockYes">確定解鎖</button></div></div>
     </div>
     <button class="again" type="button" id="againBtn">重新輸入</button>
   </div>`;
