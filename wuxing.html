@@ -186,7 +186,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220g"></script>
+<script src="wuxing-engine.js?v=20261220h"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -326,7 +326,7 @@ function report(r){
       <p>${sumUp}</p>
       <p>綜合你的命盤${r.dayun&&r.dayun.current?"、大運":""}、今年和這個月，這個月最適合 <b>${esc(c.main.name)}</b>（${E(r.primary)}），再用 <b>${esc(c.accent.name)}</b>（${E(r.accent)}）點綴，${E(r.avoid)}的顏色先休息一下。</p>
     </div>
-    <p class="school">八字有很多流派，同一張命盤在不同流派可能會有不同的看法。這裡使用的是<b>子平八字</b>。</p>
+    <p class="school">${esc(R.note||"")}</p>
   </div>`;
 }
 const UNLOCK_KEY="nail_wx_unlock_v1",chartKey=r=>Object.values(r.pillars).join("")+(r.dayun&&r.dayun.current?r.dayun.current.gz:"");

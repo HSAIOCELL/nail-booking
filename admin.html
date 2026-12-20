@@ -992,7 +992,7 @@ let WXSAVED={},WXC=null,wxDirty=false,wxEl="木",wxLib=null;
 function loadWxLib(){
   if(window.WX)return Promise.resolve();if(wxLib)return wxLib;
   const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261220g"));return wxLib;
+  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261220h"));return wxLib;
 }
 async function wxEnsure(){await loadWxLib();if(!WXC)WXC=WX.merge(WX.DEFAULT,WXSAVED)}
 async function wxCalc(){
@@ -1038,6 +1038,7 @@ async function renderWxSet(){
   <div class="ws"><h4>${ic("note")}報告文字</h4>
     <label class="f">日主（十天干）</label>${"甲乙丙丁戊己庚辛壬癸".split("").map(g=>`<label class="f">${g}</label><textarea data-wk="report.stems.${g}" maxlength="120">${esc(WXC.report.stems[g])}</textarea>`).join("")}
     <label class="f" style="margin-top:10px">身強身弱</label>${Object.keys(WXC.report.patterns).map(k=>`<label class="f">${k}</label><textarea data-wk="report.patterns.${k}" maxlength="200">${esc(WXC.report.patterns[k])}</textarea>`).join("")}
+    <label class="f">報告最後的提醒</label><textarea data-wk="report.note" maxlength="200">${esc(WXC.report.note||"")}</textarea>
     <label class="f" style="margin-top:10px">格局</label>${Object.keys(WXC.report.geju).map(k=>`<label class="f">${k}</label><textarea data-wk="report.geju.${k}" maxlength="160">${esc(WXC.report.geju[k])}</textarea>`).join("")}
     <label class="f" style="margin-top:10px">五行代表的意思</label>${["木","火","土","金","水"].map(e=>`<label class="f">${e}</label><textarea data-wk="report.nature.${e}" maxlength="80">${esc(WXC.report.nature[e])}</textarea>`).join("")}
     <label class="f" style="margin-top:10px">調候（{el} 會換成要補的五行）</label>${["寒","燥"].map(k=>`<label class="f">${k}</label><textarea data-wk="report.climate.${k}" maxlength="120">${esc(WXC.report.climate[k])}</textarea>`).join("")}
