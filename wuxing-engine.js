@@ -15,7 +15,7 @@
   const killer = e => EL[(EL.indexOf(e) + 3) % 5];   // 剋我
 
   const DEFAULT = {
-    weights: { natal: 5, year: 3, month: 2 },                 // 本命：流年：流月
+    weights: { natal: 5, dayun: 3, year: 3, month: 2 },       // 本命：大運：流年：流月
     natalScore: { yong: 1, xi: 0.6, ji: -0.8 },               // 用神、喜神、忌神的基本分
     strength: { method: "ziping", stem: 10, branch: 10, monthMul: 3, hide: [1, 0.5, 0.3] }, // method：ziping＝子平（得令、得地、得勢）／score＝五行比例分數；其餘是五行分布的計分
     thresholds: { congStrong: 0.8, congWeak: 0.15, neutral: 0.04, strictRoot: 1 }, // 從強、從弱、中和範圍（日主力量比例）；strictRoot=1：地支本氣有根就不算從格
@@ -195,6 +195,13 @@
     ["year", "month", "day", "time"].forEach(k => { if (P[k]) gods[k] = { stem: k === "day" ? "日主" : tenGod(dm, P[k][0]), branch: tenGod(dm, HIDE[P[k][1]][0]) }; });
     const pad2 = n => String(n).padStart(2, "0");
     const timeFix = hasTime && bt.notes.length ? { notes: bt.notes, used: `${bt.m}/${bt.d} ${pad2(bt.h)}:${pad2(bt.mi)}` } : null;
+    // ---- 大運（需要性別：1 男、0 女）----
+    let dayun = null;
+    if (input.gender === 0 || input.gender === 1) {
+      const yun = ec.getYun(input.gender), cy = taipeiNow(now).y;
+      const list = yun.getDaYun().filter(x => x.getGanZhi()).slice(0, 9).map(x => ({ gz: x.getGanZhi(), from: x.getStartYear(), to: x.getEndYear(), age: x.getStartYear() - +input.y }));
+      dayun = { start: { y: yun.getStartYear(), m: yun.getStartMonth(), d: yun.getStartDay() }, forward: yun.isForward(), list, current: list.find(x => cy >= x.from && cy <= x.to) || null };
+    }
     const monthGod = gods.month.branch, geju = monthGod === "比肩" ? "建祿格" : monthGod === "劫財" ? (YANG.includes(dm) ? "月刃格" : "建祿格") : monthGod + "格";
     const group = e => e === D ? "比劫" : e === mother(D) ? "印" : e === gen(D) ? "食傷" : e === ctrl(D) ? "財" : "官殺";
     const G = { 比劫: D, 印: mother(D), 食傷: gen(D), 財: ctrl(D), 官殺: killer(D) };
@@ -260,7 +267,7 @@
     const W = cfg.weights, NS = cfg.natalScore, S = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 }, log = [];
     S[yong] += W.natal * NS.yong; S[xi] += W.natal * NS.xi; ji.forEach(e => { S[e] += W.natal * NS.ji; });
     const cong = pattern.startsWith("從");
-    [["流年", yGZ, W.year], ["流月", mGZ, W.month]].forEach(([name, gz, w]) => layer(gz).forEach(x => {
+    [].concat(dayun && dayun.current ? [["大運", dayun.current.gz, W.dayun]] : [], [["流年", yGZ, W.year], ["流月", mGZ, W.month]]).forEach(([name, gz, w]) => layer(gz).forEach(x => {
       if (ji.includes(x)) { S[yong] += w * 0.5; S[x] -= w * (cong ? 1 : 0.5); log.push(`${name}${gz}帶來${x}（忌）→ 加強${yong}`); }
       else if (x === yong) { S[yong] -= w * 0.25; S[xi] += w * 0.25; log.push(`${name}${gz}帶來${x}（用神已到）→ ${xi}多一點`); }
     }));
@@ -281,7 +288,7 @@
     designs.forEach(x => { x.price = 700 + (x.jump ? 50 : 0) + x.styles.length * 50 + x.fee; });
 
     return {
-      pillars: P, gods, timeFix, geju, zp, method: useZp ? "ziping" : "score", hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,
+      pillars: P, gods, timeFix, geju, dayun, zp, method: useZp ? "ziping" : "score", hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,
       year: yGZ, month: mGZ, season, scores: S, log, primary, accent, avoid,
       colors: { main: c1, accent: c2, avoid: cAvoid },
       text: { main: cfg.elements[primary].main, accent: cfg.elements[accent].accent, avoid: cfg.elements[avoid].avoid, season: cfg.seasonText[season] || "" },

@@ -481,6 +481,7 @@ details.box[open] summary{margin-bottom:12px}
         <div class="row">
           <input type="date" id="wxD">
           <div class="two"><select id="wxH"></select><select id="wxM"><option value="0">00 分</option><option value="15">15 分</option><option value="30">30 分</option><option value="45">45 分</option></select></div>
+          <select id="wxG"><option value="0">女</option><option value="1">男</option></select>
           <button class="btn full" type="button" data-a="wxcalc"><svg class="ic"><use href="#i-yy"/></svg>試算</button>
         </div>
         <div id="wxOut"></div>
@@ -981,18 +982,18 @@ let WXSAVED={},WXC=null,wxDirty=false,wxEl="木",wxLib=null;
 function loadWxLib(){
   if(window.WX)return Promise.resolve();if(wxLib)return wxLib;
   const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261220c"));return wxLib;
+  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261220d"));return wxLib;
 }
 async function wxEnsure(){await loadWxLib();if(!WXC)WXC=WX.merge(WX.DEFAULT,WXSAVED)}
 async function wxCalc(){
   await wxEnsure();const d=$("wxD").value;if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return say("請選擇出生日期");
   const[y,m,dd]=d.split("-").map(Number),h=$("wxH").value;
-  const r=WX.analyze({y,m,d:dd,hour:h===""?null:+h,minute:+$("wxM").value},WXC);
+  const r=WX.analyze({y,m,d:dd,hour:h===""?null:+h,minute:+$("wxM").value,gender:+$("wxG").value},WXC);
   const P=r.pillars,tot=r.totals,sum=WX.EL.reduce((a,e)=>a+tot[e],0),sc=r.scores,mx=Math.max(...WX.EL.map(e=>Math.abs(sc[e])))||1;
   const pil=(k,l)=>`<div class="${k==="day"?"dm":""}">${P[k]?esc(P[k][0])+"<br>"+esc(P[k][1]):"－<br>－"}<small>${l}</small></div>`;
   $("wxOut").innerHTML=`<div class="wxr">
     <div class="pl">${pil("year","年")}${pil("month","月")}${pil("day","日")}${pil("time","時")}</div>
-    <div class="kv"><b>日主</b><span>${esc(r.dayMaster)}</span><b>日主力量</b><span>${Math.round(r.ratio*100)}%・${esc(r.pattern)}</span><b>子平</b><span>得令${r.zp.deLing?"✓":"✕"}　得地${r.zp.deDi>=1?"✓":r.zp.deDi?"△":"✕"}　得勢${r.zp.deShi>=1?"✓":r.zp.deShi?"△":"✕"}・${esc(r.geju)}</span>${r.timeFix?`<b>時間校正</b><span>${esc(r.timeFix.notes.join("、"))} → ${esc(r.timeFix.used)}</span>`:""}
+    <div class="kv"><b>日主</b><span>${esc(r.dayMaster)}</span><b>日主力量</b><span>${Math.round(r.ratio*100)}%・${esc(r.pattern)}</span>${r.dayun&&r.dayun.current?`<b>大運</b><span>${esc(r.dayun.current.gz)}（${r.dayun.current.from}～${r.dayun.current.to}）</span>`:""}<b>子平</b><span>得令${r.zp.deLing?"✓":"✕"}　得地${r.zp.deDi>=1?"✓":r.zp.deDi?"△":"✕"}　得勢${r.zp.deShi>=1?"✓":r.zp.deShi?"△":"✕"}・${esc(r.geju)}</span>${r.timeFix?`<b>時間校正</b><span>${esc(r.timeFix.notes.join("、"))} → ${esc(r.timeFix.used)}</span>`:""}
       <b>喜用</b><span>用神 ${r.yong}・喜神 ${r.xi}・忌神 ${r.ji.join("、")}</span><b>調候</b><span>${r.tiao?`偏${r.climate} → ${r.tiao}`:"不需要"}</span>
       <b>流年流月</b><span>${esc(r.year)}年・${esc(r.month)}月（${r.season}）</span></div>
     <label class="f">五行分布</label><div class="bars">${WX.EL.map(e=>`<div><span>${e}</span><i style="--c:${EL_C[e]};width:${(tot[e]/sum*100).toFixed(1)}%"></i><span>${Math.round(tot[e]/sum*100)}%</span></div>`).join("")}</div>
@@ -1010,7 +1011,7 @@ function wxPut(path,v){const ks=path.split("."),last=ks.pop(),o=ks.reduce((o,k)=
 async function renderWxSet(){
   await wxEnsure();const E=WXC.elements[wxEl];
   $("wxSet").innerHTML=`
-  <div class="ws"><h4>${ic("yy")}綜合權重</h4><div class="g3">${num("weights.natal","本命")}${num("weights.year","流年")}${num("weights.month","流月")}</div></div>
+  <div class="ws"><h4>${ic("yy")}綜合權重</h4><div class="g3">${num("weights.natal","本命")}${num("weights.dayun","大運")}${num("weights.year","流年")}${num("weights.month","流月")}</div></div>
   <div class="ws"><h4>${ic("yy")}喜用分數</h4><div class="g3">${num("natalScore.yong","用神")}${num("natalScore.xi","喜神")}${num("natalScore.ji","忌神")}</div></div>
   <div class="ws"><h4>${ic("yy")}強弱計分</h4><div class="g3">${num("strength.stem","天干")}${num("strength.branch","地支")}${num("strength.monthMul","月令倍數")}${num("strength.hide.0","本氣")}${num("strength.hide.1","中氣")}${num("strength.hide.2","餘氣")}</div></div>
   <div class="ws"><h4>${ic("yy")}格局門檻</h4><div class="g2">${num("thresholds.congStrong","從強（以上）")}${num("thresholds.congWeak","從弱（以下）")}${num("thresholds.neutral","中和範圍")}<div><label class="f">有根就不從</label><select data-wk="thresholds.strictRoot" data-num="1"><option value="1"${+WXC.thresholds.strictRoot===1?" selected":""}>是</option><option value="0"${+WXC.thresholds.strictRoot===1?"":" selected"}>否</option></select></div></div></div>

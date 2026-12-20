@@ -94,6 +94,14 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 .zp b{display:block;font-size:17px}.zp span{display:block;font-size:15px;font-weight:700;letter-spacing:.1em}.zp small{display:block;font-size:11.5px;color:var(--soft)}
 .fix{font-size:13px!important;color:#9a7b54}
 .school{margin:4px 0 12px!important;padding:9px 11px;border-radius:12px;background:#f6f3ee;font-size:13px!important;color:var(--soft);line-height:1.6!important}
+.sx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sx button{padding:10px;border:1.5px solid var(--line);border-radius:14px 10px 15px 11px/11px 15px 10px 14px;background:#fff;font:inherit;font-size:16px;color:var(--ink)}
+.sx button.on{background:var(--blush);border-color:var(--rose);box-shadow:2px 3px 0 var(--sand)}
+.dy{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin-bottom:6px;-webkit-overflow-scrolling:touch}
+.dy div{flex-shrink:0;width:58px;padding:7px 0 6px;text-align:center;border:1.2px solid #e0d6c8;border-radius:12px 9px 13px 8px;background:#fdfbf7}
+.dy div.now{border-color:var(--rose);background:#fbf1ee;box-shadow:2px 3px 0 var(--sand)}
+.dy span{display:block;font-size:18px;font-weight:700;line-height:1.3}
+.dy small{display:block;font-size:11px;color:var(--soft)}
 .gods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 .gods div{padding:8px 4px;text-align:center;border-radius:12px 9px 13px 8px;background:#fdfbf7;border:1.2px solid #e0d6c8}
 .gods small{display:block;font-size:12px;color:var(--soft)}
@@ -150,6 +158,10 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
       <label>出生時間<small>不知道可以略過</small></label>
       <div class="two"><select id="bh" aria-label="時"></select><select id="bi" aria-label="分"></select></div>
     </div>
+    <div class="f">
+      <label>性別</label>
+      <div class="sx"><button type="button" class="on" data-g="0">女生</button><button type="button" data-g="1">男生</button></div>
+    </div>
     <div class="safe"><svg class="ic"><use href="#i-lock"/></svg>生日只在你的手機計算，不會上傳</div>
     <button class="go" type="button" id="goBtn"><svg class="ic"><use href="#i-spark"/></svg>看我的幸運色</button>
     <div class="err" id="err" hidden></div>
@@ -159,7 +171,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220c"></script>
+<script src="wuxing-engine.js?v=20261220d"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -185,13 +197,15 @@ let cfg={};try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||"null");if(c&&t
 /* 讀最新的五行設定（顏色、文字、設計費都可以在後台改） */
 const cfgReady=fetch(SCRIPT_URL,{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d&&d.wuxing&&typeof d.wuxing==="object"){cfg=d.wuxing;try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg))}catch(_){}}}).catch(()=>{});
 
+document.querySelectorAll(".sx button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".sx button").forEach(x=>x.classList.toggle("on",x===b))});
 $("goBtn").onclick=async()=>{
   const y=+$("by").value,m=+$("bm").value,d=+$("bd").value,h=$("bh").value;
   $("err").hidden=true;
   if(!y||!m||!d){$("err").textContent="請選擇出生的年、月、日";$("err").hidden=false;return}
   const out=$("out");out.hidden=false;out.innerHTML='<div class="load"><i class="spin"></i>正在看你的幸運色</div>';
   await Promise.race([cfgReady,new Promise(r=>setTimeout(r,2500))]);
-  let r;try{r=WX.analyze({y,m,d,hour:h===""?null:+h,minute:+$("bi").value||0},cfg)}catch(e){out.innerHTML='<div class="err">計算時出了點問題，請再試一次</div>';return}
+  const g=+(document.querySelector(".sx .on")||{dataset:{g:0}}).dataset.g;
+  let r;try{r=WX.analyze({y,m,d,hour:h===""?null:+h,minute:+$("bi").value||0,gender:g},cfg)}catch(e){out.innerHTML='<div class="err">計算時出了點問題，請再試一次</div>';return}
   render(r);
 };
 
@@ -240,6 +254,7 @@ function report(r){
     const d=Object.entries(g).map(([t,l])=>`${l.join("、")}是${t}`);
     return `${name}是${esc(gz)}，帶來${u.map(E).join("和")}的能量${d.length?"，其中"+d.join("，")+"。":"，對你的影響比較平和。"}`};
   const yj=[GE[r.year[0]],GE[r.year[1]],GE[r.month[0]],GE[r.month[1]]];
+  const ds=r.dayun&&r.dayun.start,dyStart=ds?`你${ds.y?ds.y+" 歲":""}${ds.m?ds.m+" 個月":""}${!ds.y&&!ds.m?"出生沒多久":""}就開始走大運，每 10 年換一次，就像人生不同階段的天氣。`:"";
   const sumUp=yj.some(e=>r.ji.includes(e))?`今年和這個月帶來了一些忌神的能量，所以會更需要${E(r.yong)}來幫你平衡。`:yj.includes(r.yong)?`今年和這個月本身就帶著你的用神，運勢比較順，可以再多一點${E(r.xi)}讓它更圓滿。`:`今年和這個月對你的影響比較溫和，照著喜用神補就很好。`;
   const cl=r.climate&&r.tiao?esc(((R.climate||{})[r.climate]||"")).replace("{el}",E(r.tiao)):"";
   const c=r.colors;
@@ -269,12 +284,17 @@ function report(r){
       <p>${E(r.xi)}是喜神，會在旁邊幫用神一把；它代表${nat(r.xi)}。</p>
       <p>${jiL}是忌神，太多的時候容易讓你失去平衡，所以在顏色上會先少用一點。</p>
     </div>
+    ${r.dayun&&r.dayun.current?`<div class="rp-s"><div class="rp-t"><i></i>大運（十年一換）</div>
+      <div class="dy">${r.dayun.list.map(x=>`<div${x===r.dayun.current?' class="now"':""}><small>${x.age} 歲</small><span style="color:${ELC[GE[x.gz[0]]]}">${esc(x.gz[0])}</span><span style="color:${ELC[GE[x.gz[1]]]}">${esc(x.gz[1])}</span><small>${x.from}</small></div>`).join("")}</div>
+      <p>${dyStart}</p>
+      <p>${flow(`現在走的大運（${r.dayun.current.from}～${r.dayun.current.to} 年）`,r.dayun.current.gz)}</p>
+    </div>`:""}
     <div class="rp-s"><div class="rp-t"><i></i>季節和今年的影響</div>
       ${cl?`<p>${cl}</p>`:""}
       <p>${flow("今年",r.year)}</p>
       <p>${flow("這個月",r.month)}</p>
       <p>${sumUp}</p>
-      <p>綜合你的命盤、今年和這個月，這個月最適合 <b>${esc(c.main.name)}</b>（${E(r.primary)}），再用 <b>${esc(c.accent.name)}</b>（${E(r.accent)}）點綴，${E(r.avoid)}的顏色先休息一下。</p>
+      <p>綜合你的命盤${r.dayun&&r.dayun.current?"、大運":""}、今年和這個月，這個月最適合 <b>${esc(c.main.name)}</b>（${E(r.primary)}），再用 <b>${esc(c.accent.name)}</b>（${E(r.accent)}）點綴，${E(r.avoid)}的顏色先休息一下。</p>
     </div>
     <p class="school">八字有很多流派，同一張命盤在不同流派可能會有不同的看法。這裡使用的是<b>子平八字</b>。</p>
   </div>`;
@@ -307,6 +327,7 @@ function render(r){
     <button class="again" type="button" id="againBtn">重新輸入</button>
   </div>`;
   $("againBtn").onclick=()=>{["by","bm","bd","bh"].forEach(i=>$(i).value="");$("bi").value="0";$("bi").disabled=true;$("out").hidden=true;$("out").innerHTML="";scrollTo({top:0,behavior:"smooth"})};
+  const dn=out.querySelector(".dy .now");if(dn)dn.parentNode.scrollLeft=Math.max(0,dn.offsetLeft-dn.parentNode.offsetLeft-70);
   $("form").hidden=true;
   out.querySelector(".res").scrollIntoView({behavior:"smooth",block:"start"});
   $("againBtn").addEventListener("click",()=>{$("form").hidden=false});
