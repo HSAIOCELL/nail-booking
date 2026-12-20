@@ -1017,6 +1017,12 @@ async function renderWxSet(){
   <div class="ws"><h4>${ic("yy")}調候</h4><div class="g2">${num("tiaohou.need","補足門檻")}${num("tiaohou.bonus","加分")}${elSel("tiaohou.warmAlt","火是忌神時改用")}${elSel("tiaohou.coolAlt","水是忌神時改用")}</div></div>
   <div class="ws"><h4>${ic("coin")}設計費</h4><div class="g3">${num("fees.color","五行色系")}</div></div>
   <div class="ws"><h4>${ic("cal")}季節</h4>${["春","夏","秋","冬"].map(q=>`<label class="f">${q}季說明</label><textarea data-wk="seasonText.${q}" maxlength="80">${esc(WXC.seasonText[q])}</textarea>`).join("")}</div>
+  <div class="ws"><h4>${ic("note")}報告文字</h4>
+    <label class="f">日主（十天干）</label>${"甲乙丙丁戊己庚辛壬癸".split("").map(g=>`<label class="f">${g}</label><textarea data-wk="report.stems.${g}" maxlength="120">${esc(WXC.report.stems[g])}</textarea>`).join("")}
+    <label class="f" style="margin-top:10px">身強身弱</label>${Object.keys(WXC.report.patterns).map(k=>`<label class="f">${k}</label><textarea data-wk="report.patterns.${k}" maxlength="200">${esc(WXC.report.patterns[k])}</textarea>`).join("")}
+    <label class="f" style="margin-top:10px">五行代表的意思</label>${["木","火","土","金","水"].map(e=>`<label class="f">${e}</label><textarea data-wk="report.nature.${e}" maxlength="80">${esc(WXC.report.nature[e])}</textarea>`).join("")}
+    <label class="f" style="margin-top:10px">調候（{el} 會換成要補的五行）</label>${["寒","燥"].map(k=>`<label class="f">${k}</label><textarea data-wk="report.climate.${k}" maxlength="120">${esc(WXC.report.climate[k])}</textarea>`).join("")}
+  </div>
   <div class="ws"><h4>${ic("yy")}幸運色與說明</h4>
     <div class="elt">${["木","火","土","金","水"].map(e=>`<span class="chip${e===wxEl?" on":""}" data-a="wxel" data-id="${e}">${e}</span>`).join("")}</div>
     ${E.colors.map((c,i)=>`<div class="crow"><input type="color" data-wk="elements.${wxEl}.colors.${i}.hex" value="${esc(c.hex)}"><input type="text" data-wk="elements.${wxEl}.colors.${i}.name" value="${esc(c.name)}" maxlength="12" placeholder="顏色名稱"><input type="text" data-wk="elements.${wxEl}.colors.${i}.material" value="${esc(c.material)}" maxlength="30" placeholder="素材">
