@@ -17,9 +17,10 @@
   const DEFAULT = {
     weights: { natal: 5, year: 3, month: 2 },                 // 本命：流年：流月
     natalScore: { yong: 1, xi: 0.6, ji: -0.8 },               // 用神、喜神、忌神的基本分
-    strength: { stem: 10, branch: 10, monthMul: 3, hide: [1, 0.5, 0.3] }, // 天干分、地支分、月令倍數、藏干本氣/中氣/餘氣
+    strength: { method: "ziping", stem: 10, branch: 10, monthMul: 3, hide: [1, 0.5, 0.3] }, // method：ziping＝子平（得令、得地、得勢）／score＝五行比例分數；其餘是五行分布的計分
     thresholds: { congStrong: 0.8, congWeak: 0.15, neutral: 0.04, strictRoot: 1 }, // 從強、從弱、中和範圍（日主力量比例）；strictRoot=1：地支本氣有根就不算從格
     tiaohou: { need: 0.12, bonus: 1, warmAlt: "土", coolAlt: "金" },       // 調候：寒（燥）局裡火（水）低於這個比例就要補
+    calendar: { ziHour: 1, dst: 1, trueSolar: 0, longitude: 121 },          // 子平曆法：ziHour 1＝23點換日（子平傳統）、0＝0點換日；dst 1＝台灣舊夏令時間自動減1小時；trueSolar 1＝用真太陽時（經度）
     fees: { color: 200 },                                                  // 五行色系設計費（一律同價）
     seasonStyles: { 春: ["暈染", "小飾品/貼紙"], 夏: ["漸層", "鏡面銀"], 秋: ["貓眼", "格紋"], 冬: ["貓眼", "小飾品/貼紙"] },
     report: {                                                              // 五行報告的白話說明（後台可改）
@@ -130,6 +131,39 @@
     return over === undefined || over === null || over === "" || (typeof base === "number" && !isFinite(+over)) ? base : (typeof base === "number" ? +over : over);
   }
 
+  // 台灣歷年夏令時間（日光節約，時鐘撥快 1 小時）：[年, 起月, 起日, 迄月, 迄日]（迄日當天 0 點結束）
+  const TW_DST = [[1946,5,15,10,1],[1947,4,15,11,1],[1948,5,1,10,1],[1949,5,1,10,1],[1950,5,1,10,1],[1951,5,1,10,1],[1952,3,1,11,1],[1953,4,1,11,1],[1954,4,1,11,1],
+    [1955,4,1,10,1],[1956,4,1,10,1],[1957,4,1,10,1],[1958,4,1,10,1],[1959,4,1,10,1],[1960,6,1,10,1],[1961,6,1,10,1],[1974,4,1,10,1],[1975,4,1,10,1],[1979,7,1,10,1]];
+  function inTwDst(y, m, d) {
+    const r = TW_DST.find(x => x[0] === y); if (!r) return false;
+    const v = m * 100 + d; return v >= r[1] * 100 + r[2] && v < r[3] * 100 + r[4];
+  }
+  function eqTime(y, m, d) { // 均時差（分鐘）
+    const N = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(y, 0, 0)) / 864e5), B = 2 * Math.PI * (N - 81) / 364;
+    return 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+  }
+  // 子平排盤用的出生時間：先扣夏令時間，再換算真太陽時
+  function birthTime(input, cal) {
+    const y = +input.y, m = +input.m, d = +input.d, h = +input.hour, mi = +(input.minute || 0);
+    let off = 0; const notes = [];
+    if (+cal.dst === 1 && inTwDst(y, m, d)) { off -= 60; notes.push("夏令時間 −1 小時"); }
+    if (+cal.trueSolar === 1) {
+      const s = Math.round((+cal.longitude - 120) * 4 + eqTime(y, m, d));
+      if (s) { off += s; notes.push(`真太陽時 ${s > 0 ? "+" : "−"}${Math.abs(s)} 分`); }
+    }
+    const t = new Date(Date.UTC(y, m - 1, d, h, mi) + off * 60e3);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours(), mi: t.getUTCMinutes(), notes };
+  }
+  const YANG = "甲丙戊庚壬";
+  function tenGod(dm, g) { // 十神
+    const a = GAN_EL[dm], b = GAN_EL[g], same = YANG.includes(dm) === YANG.includes(g);
+    if (a === b) return same ? "比肩" : "劫財";
+    if (gen(a) === b) return same ? "食神" : "傷官";
+    if (ctrl(a) === b) return same ? "偏財" : "正財";
+    if (killer(a) === b) return same ? "七殺" : "正官";
+    return same ? "偏印" : "正印";
+  }
+
   function taipeiNow(now) {
     const t = new Date((now ? now.getTime() : Date.now()) + 8 * 3600e3);
     return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours(), mi: t.getUTCMinutes() };
@@ -140,9 +174,16 @@
     const cfg = merge(DEFAULT, cfgIn || {});
     const L = root.Solar || (typeof require === "function" ? require("./lib/lunar.js").Solar : null);
     const hasTime = input.hour !== null && input.hour !== undefined && input.hour !== "";
-    const ec = L.fromYmdHms(+input.y, +input.m, +input.d, hasTime ? +input.hour : 12, hasTime ? +(input.minute || 0) : 0, 0).getLunar().getEightChar();
+    const bt = hasTime ? birthTime(input, cfg.calendar) : { y: +input.y, m: +input.m, d: +input.d, h: 12, mi: 0, notes: [] };
+    const ec = L.fromYmdHms(bt.y, bt.m, bt.d, bt.h, bt.mi, 0).getLunar().getEightChar();
+    ec.setSect(+cfg.calendar.ziHour === 0 ? 2 : 1); // 1：23 點起算隔天（子平傳統）
     const P = { year: ec.getYear(), month: ec.getMonth(), day: ec.getDay(), time: hasTime ? ec.getTime() : "" };
     const dm = P.day[0], D = GAN_EL[dm];
+    const gods = {};
+    ["year", "month", "day", "time"].forEach(k => { if (P[k]) gods[k] = { stem: k === "day" ? "日主" : tenGod(dm, P[k][0]), branch: tenGod(dm, HIDE[P[k][1]][0]) }; });
+    const pad2 = n => String(n).padStart(2, "0");
+    const timeFix = hasTime && bt.notes.length ? { notes: bt.notes, used: `${bt.m}/${bt.d} ${pad2(bt.h)}:${pad2(bt.mi)}` } : null;
+    const monthGod = gods.month.branch, geju = monthGod === "比肩" ? "建祿格" : monthGod === "劫財" ? (YANG.includes(dm) ? "月刃格" : "建祿格") : monthGod + "格";
     const group = e => e === D ? "比劫" : e === mother(D) ? "印" : e === gen(D) ? "食傷" : e === ctrl(D) ? "財" : "官殺";
     const G = { 比劫: D, 印: mother(D), 食傷: gen(D), 財: ctrl(D), 官殺: killer(D) };
 
@@ -156,6 +197,17 @@
     branches.forEach(([k, z]) => (HIDE[z] || []).forEach((g, i) => add(GAN_EL[g], st.branch * (st.hide[i] || 0) * (k === "month" ? st.monthMul : 1))));
     const support = grp.比劫 + grp.印, oppose = grp.食傷 + grp.財 + grp.官殺, ratio = support / Math.max(1e-9, support + oppose);
 
+    // ---- 子平：得令、得地、得勢 ----
+    const isHelp = g => { const x = group(GAN_EL[g]); return x === "比劫" || x === "印"; };
+    const sEl = { 春: "木", 夏: "火", 秋: "金", 冬: "水" }[SEASON[P.month[1]]];
+    const deLing = D === "土" ? ("辰戌丑未".includes(P.month[1]) || sEl === "火") : (sEl === D || sEl === mother(D));
+    const others = branches.filter(([k]) => k !== "month").map(([, z]) => z);
+    const mainRoots = others.filter(z => isHelp(HIDE[z][0])).length, subRoots = others.filter(z => HIDE[z].slice(1).some(isHelp)).length;
+    const deDi = mainRoots >= 1 ? 1 : subRoots >= 2 ? 1 : subRoots === 1 ? 0.5 : 0;
+    const helpStems = stems.filter(isHelp).length, deShi = helpStems >= 2 ? 1 : helpStems === 1 ? 0.5 : 0;
+    const zp = { deLing, deDi, deShi, score: (deLing ? 1 : 0) + deDi + deShi, season: SEASON[P.month[1]] };
+    const useZp = cfg.strength.method !== "score";
+
     // ---- 格局與喜用神 ----
     const th = cfg.thresholds, strict = +th.strictRoot === 1;
     const bodyRoot = branches.some(([, z]) => { const g = group(GAN_EL[HIDE[z][0]]); return g === "比劫" || g === "印"; }); // 地支本氣有比劫或印
@@ -166,13 +218,13 @@
       const s = ["財", "官殺", "食傷"].sort((a, b) => grp[b] - grp[a])[0];
       pattern = { 財: "從財", 官殺: "從殺", 食傷: "從兒" }[s];
       yong = G[s]; xi = s === "食傷" ? G.財 : mother(G[s]); ji = [G.印, G.比劫];
-    } else if (ratio < 0.5) {
-      pattern = Math.abs(ratio - 0.5) <= th.neutral ? "中和偏弱" : "身弱";
+    } else if (useZp ? zp.score < 2 : ratio < 0.5) {
+      pattern = useZp ? (zp.score === 1.5 ? "中和偏弱" : "身弱") : Math.abs(ratio - 0.5) <= th.neutral ? "中和偏弱" : "身弱";
       const big = ["財", "官殺", "食傷"].sort((a, b) => grp[b] - grp[a])[0];
       if (big === "財") { yong = G.比劫; xi = G.印; } else { yong = G.印; xi = G.比劫; }
       ji = [G.官殺, G.財, G.食傷].filter(e => e !== yong && e !== xi);
     } else {
-      pattern = Math.abs(ratio - 0.5) <= th.neutral ? "中和偏強" : "身強";
+      pattern = useZp ? (zp.score === 2 && !zp.deLing ? "中和偏強" : "身強") : Math.abs(ratio - 0.5) <= th.neutral ? "中和偏強" : "身強";
       if (grp.印 > grp.比劫) { yong = G.財; xi = G.食傷; }
       else if (grp.官殺 > st.stem * 0.3) { yong = G.官殺; xi = G.財; }
       else { yong = G.食傷; xi = G.財; }
@@ -217,7 +269,7 @@
     designs.forEach(x => { x.price = 700 + (x.jump ? 50 : 0) + x.styles.length * 50 + x.fee; });
 
     return {
-      pillars: P, hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,
+      pillars: P, gods, timeFix, geju, zp, method: useZp ? "ziping" : "score", hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,
       year: yGZ, month: mGZ, season, scores: S, log, primary, accent, avoid,
       colors: { main: c1, accent: c2, avoid: cAvoid },
       text: { main: cfg.elements[primary].main, accent: cfg.elements[accent].accent, avoid: cfg.elements[avoid].avoid, season: cfg.seasonText[season] || "" },
@@ -225,6 +277,6 @@
     };
   }
 
-  root.WX = { DEFAULT, merge, analyze, EL, GAN_EL, ZHI_EL };
+  root.WX = { DEFAULT, merge, analyze, EL, GAN_EL, ZHI_EL, tenGod, inTwDst };
   if (typeof module !== "undefined" && module.exports) module.exports = root.WX;
 })(typeof window !== "undefined" ? window : globalThis);

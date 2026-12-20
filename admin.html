@@ -992,7 +992,7 @@ async function wxCalc(){
   const pil=(k,l)=>`<div class="${k==="day"?"dm":""}">${P[k]?esc(P[k][0])+"<br>"+esc(P[k][1]):"－<br>－"}<small>${l}</small></div>`;
   $("wxOut").innerHTML=`<div class="wxr">
     <div class="pl">${pil("year","年")}${pil("month","月")}${pil("day","日")}${pil("time","時")}</div>
-    <div class="kv"><b>日主</b><span>${esc(r.dayMaster)}</span><b>日主力量</b><span>${Math.round(r.ratio*100)}%・${esc(r.pattern)}</span>
+    <div class="kv"><b>日主</b><span>${esc(r.dayMaster)}</span><b>日主力量</b><span>${Math.round(r.ratio*100)}%・${esc(r.pattern)}</span><b>子平</b><span>得令${r.zp.deLing?"✓":"✕"}　得地${r.zp.deDi>=1?"✓":r.zp.deDi?"△":"✕"}　得勢${r.zp.deShi>=1?"✓":r.zp.deShi?"△":"✕"}・${esc(r.geju)}</span>${r.timeFix?`<b>時間校正</b><span>${esc(r.timeFix.notes.join("、"))} → ${esc(r.timeFix.used)}</span>`:""}
       <b>喜用</b><span>用神 ${r.yong}・喜神 ${r.xi}・忌神 ${r.ji.join("、")}</span><b>調候</b><span>${r.tiao?`偏${r.climate} → ${r.tiao}`:"不需要"}</span>
       <b>流年流月</b><span>${esc(r.year)}年・${esc(r.month)}月（${r.season}）</span></div>
     <label class="f">五行分布</label><div class="bars">${WX.EL.map(e=>`<div><span>${e}</span><i style="--c:${EL_C[e]};width:${(tot[e]/sum*100).toFixed(1)}%"></i><span>${Math.round(tot[e]/sum*100)}%</span></div>`).join("")}</div>
@@ -1015,6 +1015,13 @@ async function renderWxSet(){
   <div class="ws"><h4>${ic("yy")}強弱計分</h4><div class="g3">${num("strength.stem","天干")}${num("strength.branch","地支")}${num("strength.monthMul","月令倍數")}${num("strength.hide.0","本氣")}${num("strength.hide.1","中氣")}${num("strength.hide.2","餘氣")}</div></div>
   <div class="ws"><h4>${ic("yy")}格局門檻</h4><div class="g2">${num("thresholds.congStrong","從強（以上）")}${num("thresholds.congWeak","從弱（以下）")}${num("thresholds.neutral","中和範圍")}<div><label class="f">有根就不從</label><select data-wk="thresholds.strictRoot" data-num="1"><option value="1"${+WXC.thresholds.strictRoot===1?" selected":""}>是</option><option value="0"${+WXC.thresholds.strictRoot===1?"":" selected"}>否</option></select></div></div></div>
   <div class="ws"><h4>${ic("yy")}調候</h4><div class="g2">${num("tiaohou.need","補足門檻")}${num("tiaohou.bonus","加分")}${elSel("tiaohou.warmAlt","火是忌神時改用")}${elSel("tiaohou.coolAlt","水是忌神時改用")}</div></div>
+  <div class="ws"><h4>${ic("cal")}流派與排盤</h4><div class="g2">
+    <div><label class="f">身強身弱算法</label><select data-wk="strength.method"><option value="ziping"${String(WXC.strength.method)==="ziping"?" selected":""}>子平（得令得地得勢）</option><option value="score"${String(WXC.strength.method)==="score"?" selected":""}>五行比例分數</option></select></div>
+    <div><label class="f">子時換日</label><select data-wk="calendar.ziHour" data-num="1"><option value="1"${String(WXC.calendar.ziHour)==="1"?" selected":""}>23 點換日（子平）</option><option value="0"${String(WXC.calendar.ziHour)==="0"?" selected":""}>0 點換日</option></select></div>
+    <div><label class="f">夏令時間校正</label><select data-wk="calendar.dst" data-num="1"><option value="1"${String(WXC.calendar.dst)==="1"?" selected":""}>是</option><option value="0"${String(WXC.calendar.dst)==="0"?" selected":""}>否</option></select></div>
+    <div><label class="f">真太陽時</label><select data-wk="calendar.trueSolar" data-num="1"><option value="0"${String(WXC.calendar.trueSolar)==="0"?" selected":""}>否</option><option value="1"${String(WXC.calendar.trueSolar)==="1"?" selected":""}>是</option></select></div>
+    ${num("calendar.longitude","經度（真太陽時用）")}
+  </div></div>
   <div class="ws"><h4>${ic("coin")}設計費</h4><div class="g3">${num("fees.color","五行色系")}</div></div>
   <div class="ws"><h4>${ic("cal")}季節</h4>${["春","夏","秋","冬"].map(q=>`<label class="f">${q}季說明</label><textarea data-wk="seasonText.${q}" maxlength="80">${esc(WXC.seasonText[q])}</textarea>`).join("")}</div>
   <div class="ws"><h4>${ic("note")}報告文字</h4>
