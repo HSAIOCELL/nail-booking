@@ -223,6 +223,33 @@ select:disabled{opacity:.6}
 .wx-dots i{width:14px;height:14px;border-radius:50%;border:1.2px solid rgba(75,64,57,.35);margin-right:-4px;box-shadow:0 0 0 1.5px #fbf7f1}
 .wx-et{flex:1;font-size:16.5px;letter-spacing:.1em;padding-left:6px}
 .wx-entry .ic{color:#b8964f}
+.my-entry{display:flex;align-items:center;gap:9px;width:100%;margin:-6px 0 16px;padding:10px 14px;border:1.5px solid var(--line);border-radius:14px 18px 12px 20px;background:#fbf7f1;color:var(--ink);font:inherit;font-size:15.5px;letter-spacing:.08em;text-align:left;box-shadow:3px 3px 0 var(--sand);touch-action:manipulation}
+.my-entry:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sand)}
+.my-entry .my-et{flex:1}.my-entry small{color:#c98f80;font-size:13px;letter-spacing:.04em}.my-entry .ic{color:#b8964f}
+.my-dlg{align-items:flex-end;padding:0}
+.my-card{width:100%;max-width:520px;max-height:86vh;display:flex;flex-direction:column;background:var(--paper);border:1.5px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;animation:myup .2s ease-out}
+@keyframes myup{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+.my-head{display:flex;align-items:center;padding:14px 18px 10px;font-size:18px;letter-spacing:.12em;border-bottom:1.5px dashed var(--sand)}
+.my-close{margin-left:auto;width:34px;height:34px;border:0;background:none;font-size:26px;line-height:1;color:var(--soft)}
+.my-list{overflow-y:auto;padding:12px 16px 26px;-webkit-overflow-scrolling:touch}
+.my-sec{margin:6px 2px 8px;font-size:13px;color:var(--soft);letter-spacing:.12em}
+.my-bk{margin-bottom:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:16px 12px 18px 11px;background:#fff}
+.my-bk.past{opacity:.6}.my-bk.cxl{opacity:.5}
+.my-top{display:flex;align-items:baseline;gap:8px}
+.my-when{font-size:17px;font-weight:700;letter-spacing:.04em}
+.my-st{margin-left:auto;padding:2px 9px;border-radius:10px;font-size:12.5px;background:#f2e0d9;color:#a8705f;white-space:nowrap}
+.my-st.done{background:#e3eadf;color:#5f7a66}.my-st.no{background:#eee;color:#888}
+.my-items{margin:6px 0 0;padding:0;list-style:none;font-size:14px;color:var(--soft);line-height:1.7}
+.my-price{margin-top:6px;text-align:right;font-size:15px}
+.my-wx{margin-top:8px;padding:8px 10px 6px;border-radius:12px;background:linear-gradient(115deg,#f4ecf6,#fbf1e8 55%,#eef2e6);text-align:center}
+.my-wx b{display:block;font-size:14px;letter-spacing:.08em}.my-wx small{color:var(--soft);font-size:12.5px}
+.my-empty{padding:30px 0;text-align:center;color:var(--soft)}
+.my-hand{display:flex;justify-content:center;align-items:flex-end;gap:9px;margin:4px 0 2px;height:58px}
+.my-hand .nail{position:relative;width:26px;border-radius:13px 13px 9px 9px/17px 17px 9px 9px;border:1.3px solid rgba(75,64,57,.4);background-image:linear-gradient(118deg,transparent 28%,rgba(255,255,255,.55) 46%,rgba(255,255,255,.1) 56%,transparent 70%)}
+.my-hand .nail:nth-child(1){height:40px}.nail:nth-child(2){height:52px}.nail:nth-child(3){height:58px}.nail:nth-child(4){height:52px}.nail:nth-child(5){height:36px;width:22px}
+.my-hand .nail.flat{background-image:none}
+.my-hand .nail .gem{position:absolute;left:50%;top:9px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e9e2d6 60%,#cfc3b2);box-shadow:0 0 0 1px rgba(75,64,57,.15)}
+.my-hand .nail .tip{position:absolute;left:0;right:0;top:0;height:11px;border-radius:13px 13px 40% 40%/17px 17px 60% 60%;background:rgba(255,255,255,.85)}
 .wx-pick{display:flex;align-items:center;gap:12px;margin:-4px 0 16px;padding:12px 12px 12px 14px;border:1.5px solid var(--line);border-radius:18px 13px 20px 12px;background:linear-gradient(120deg,#fbf3ea,#f4e7f0);box-shadow:3px 3px 0 var(--sand);animation:pop .22s ease-out}
 .wx-sw{display:flex;flex-shrink:0}
 .wx-sw i{width:26px;height:34px;border-radius:13px 13px 9px 9px;border:1.3px solid rgba(75,64,57,.35);margin-right:-7px;box-shadow:1px 1px 0 rgba(255,255,255,.6) inset;background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%)}
@@ -267,6 +294,8 @@ select:disabled{opacity:.6}
   </div>
 
   <a class="wx-entry" id="wxEntry" href="wuxing.html"><span class="wx-dots"><i style="background:#2f5a46"></i><i style="background:#a8283a"></i><i style="background:#cdb39a"></i><i style="background:#f1ede6"></i><i style="background:#1f2b4d"></i></span><span class="wx-et">看我的五行幸運色</span><svg class="ic"><use href="#i-right"/></svg></a>
+
+  <button type="button" class="my-entry" id="myEntry" hidden onclick="openMine()"><svg class="ic"><use href="#i-clock"/></svg><span class="my-et">我的預約</span><small id="myCount"></small><svg class="ic"><use href="#i-right"/></svg></button>
 
   <div id="frontendReminder"><svg class="ic"><use href="#i-note"/></svg> 目前正值 15 號至 20 號期間，請留意下兩個月的最新班表與預約動態！</div>
 
@@ -418,6 +447,7 @@ select:disabled{opacity:.6}
 </div>
 
 <div id="sending" class="sending" hidden><div class="sending-c"><i class="spin"></i>預約送出中</div></div>
+<div id="myDlg" class="dlg my-dlg" hidden role="dialog" aria-modal="true" onclick="if(event.target===this)closeMine()"><div class="my-card"><div class="my-head"><b>我的預約</b><button type="button" class="my-close" onclick="closeMine()" aria-label="關閉">×</button></div><div id="myList" class="my-list"></div></div></div>
 <div id="dlg" class="dlg" hidden role="dialog" aria-modal="true"><div class="dlg-card"><svg class="ic dlg-ic"><use id="dlgIc" href="#i-note"/></svg><p id="dlgMsg"></p><button id="dlgBtn" type="button">好的</button></div></div>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>(function(){var t=document.getElementById("totalPrice");if(!t||!window.MutationObserver)return;var b=t.closest(".total-box");new MutationObserver(function(){b.classList.remove("bump");void b.offsetWidth;b.classList.add("bump")}).observe(t,{childList:true,characterData:true,subtree:true})})();</script>
@@ -457,7 +487,7 @@ function flash(el){try{el.animate([{transform:"scale(1)"},{transform:"scale(1.02
 
 document.addEventListener("DOMContentLoaded",()=>{
   const d=new Date().getDate(); if(d>=15&&d<=20)$("frontendReminder").style.display="block";
-  memberFromCache(); initLiff(); loadCache(); initCal(); initWx(); renderWx(); fetchBackend();
+  memberFromCache(); initLiff(); loadCache(); initCal(); initWx(); renderWx(); renderMyEntry(); fetchBackend();
   if(SITE_NOTICE)say(SITE_NOTICE); // 開啟時的公告視窗（不要時把 SITE_NOTICE 改成 ""）
 });
 window.addEventListener("pageshow",()=>{const b=document.querySelector(".submit-btn");if(b){b.textContent="送出預約";b.disabled=false}});
@@ -483,7 +513,7 @@ function initWx(){
   const ok=new Set([...document.querySelectorAll('input[name="style"]')].map(x=>x.value));
   const st=(q.get("st")||"").split(",").filter(x=>ok.has(x)).slice(0,4);
   const dm=q.get("dm")||"";if(/^[甲乙丙丁戊己庚辛壬癸][木火土金水]$/.test(dm))wxDm=dm;
-  wxSel={key:k,title,names:cleanText(q.get("cn")||"",40),hex:(q.get("hx")||"").split(",").filter(h=>/^#[0-9a-fA-F]{6}$/.test(h)).slice(0,2)};
+  wxSel={key:k,title,st,names:cleanText(q.get("cn")||"",40),hex:(q.get("hx")||"").split(",").filter(h=>/^#[0-9a-fA-F]{6}$/.test(h)).slice(0,2)};
   $("mainColor").value=c1;onMainColorChange();
   if(c2&&[...$("jumpColor").options].some(o=>o.value===c2)){if(!showJump)toggleOption("jumpColorSection");$("jumpColor").value=c2}
   if(st.length){if(!showStyle)toggleOption("styleSection");setStyleType("partial");document.querySelectorAll('input[name="style"]').forEach(c=>{c.checked=st.includes(c.value)})}
@@ -560,6 +590,7 @@ async function joinMember(manual){
   }catch(e){}
 }
 function renderMember(){
+  renderMyEntry();
   if(!member)return;
   const b=$("lineBtn");b.innerHTML='<svg class="ic"><use href="#i-ok"/></svg>已連動';
   const box=$("memberBox");box.hidden=false;box.textContent="";
@@ -798,6 +829,81 @@ function calculateTotal(){
   if(coupons.length)renderCoupons();
 }
 
+/* ---------- 我的預約 ---------- */
+const MINE_KEY="nail_my_bookings_v1";
+function loadMine(){try{const a=JSON.parse(localStorage.getItem(MINE_KEY)||"[]");return Array.isArray(a)?a.filter(x=>isObj(x)&&/^M[0-9A-F]{8}$/.test(String(x.id))):[]}catch(_){return[]}}
+function storeMine(a){try{localStorage.setItem(MINE_KEY,JSON.stringify(a.slice(0,30)))}catch(_){}}
+function saveMine(b){if(!/^M[0-9A-F]{8}$/.test(b.id))return;const a=loadMine().filter(x=>x.id!==b.id);a.unshift(b);storeMine(a);renderMyEntry()}
+function todayStr(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
+function renderMyEntry(){
+  const e=$("myEntry");if(!e)return;const a=loadMine();
+  e.hidden=!(a.length||member);
+  const n=a.filter(x=>x.date>=todayStr()&&x.status!=="已取消").length;
+  $("myCount").textContent=n?`${n} 筆即將到來`:"";
+}
+function myNails(w){
+  const h=Array.isArray(w.hex)&&w.hex.length?w.hex:["#d8c08a"],c1=h[0],c2=h[1]||h[0],st=new Set(w.st||[]),k=w.key||(/平衡/.test(w.title||"")?"balance":/季/.test(w.title||"")?"season":"main"),n=[];
+  for(let i=0;i<5;i++){
+    let col=c1,cls="nail",inner="";
+    if(k!=="balance"&&(i===3||(k==="season"&&i===1)))col=c2;
+    if(k==="balance")cls+=" flat";
+    if(k==="season"&&st.has("小飾品/貼紙")&&i===2)inner='<i class="gem"></i>';
+    if(k==="season"&&st.has("法式")&&i!==3)inner='<i class="tip"></i>';
+    n.push(`<i class="${cls}" style="background-color:${/^#[0-9a-fA-F]{6}$/.test(col)?col:"#d8c08a"}">${inner}</i>`);
+  }
+  return n.join("");
+}
+function renderMine(list){
+  const box=$("myList");box.textContent="";
+  if(!list.length){box.innerHTML='<div class="my-empty">還沒有預約紀錄</div>';return}
+  const t=todayStr(),wk="日一二三四五六";
+  const up=list.filter(b=>b.date>=t&&b.status!=="已取消").sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const past=list.filter(b=>!up.includes(b)).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  const sec=(title,arr,isPast)=>{
+    if(!arr.length)return;
+    const h=document.createElement("div");h.className="my-sec";h.textContent=title;box.appendChild(h);
+    arr.forEach(b=>{
+      const c=document.createElement("div"),cx=b.status==="已取消";c.className="my-bk"+(cx?" cxl":isPast?" past":"");
+      const [y,mo,d]=String(b.date).split("-").map(Number),w=new Date(y,mo-1,d).getDay();
+      c.innerHTML='<div class="my-top"><span class="my-when"></span><span class="my-st"></span></div><ul class="my-items"></ul><div class="my-price"></div>';
+      c.querySelector(".my-when").textContent=`${mo}/${d}（${wk[w]||""}）${b.time}`;
+      const s=c.querySelector(".my-st");s.textContent=cx?"已取消":isPast?"已完成":String(b.status||"預約中");if(cx)s.classList.add("no");else if(isPast)s.classList.add("done");
+      const ul=c.querySelector(".my-items");let wxTitle="";
+      String(b.items||"").split(" / ").forEach(it=>{
+        const m=it.match(/^五行設計: (.+)$/);if(m){wxTitle=m[1];return}
+        if(/^色調風格: 隨機$/.test(it))return;
+        const li=document.createElement("li");li.textContent=it.replace(/: /,"：");ul.appendChild(li);
+      });
+      c.querySelector(".my-price").textContent=`NT$ ${+b.price||0}`+(+b.discount>0?`（已折 ${+b.discount}）`:"");
+      if(b.wx&&Array.isArray(b.wx.hex)&&b.wx.hex.length){
+        const wx=document.createElement("div");wx.className="my-wx";
+        wx.innerHTML='<b></b><div class="my-hand">'+myNails({...b.wx,title:wxTitle})+'</div><small></small>';
+        wx.querySelector("b").textContent="五行幸運色・"+(wxTitle||"五行款");wx.querySelector("small").textContent=String(b.wx.names||"");
+        c.appendChild(wx);
+      }else if(wxTitle){const li=document.createElement("li");li.textContent="五行設計："+wxTitle;ul.appendChild(li)}
+      box.appendChild(c);
+    });
+  };
+  sec("即將到來",up,false);sec("過去的預約",past,true);
+}
+let myBusy=false;
+async function openMine(){
+  $("myDlg").hidden=false;document.body.style.overflow="hidden";
+  const local=loadMine();renderMine(local);
+  if(myBusy)return;myBusy=true;
+  try{
+    const q={action:"myBookings",ids:local.map(x=>x.id)};
+    try{if(typeof liff!=="undefined"&&liff.isLoggedIn())q.idToken=liff.getIDToken()||""}catch(_){}
+    if(!q.ids.length&&!q.idToken)return;
+    const r=await(await fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify(q)})).json();
+    if(!r||r.result!=="success"||!Array.isArray(r.bookings))return;
+    const srv=r.bookings.filter(isObj).map(b=>{const o=local.find(x=>x.id===b.id);return{...b,wx:b.wx||(o&&o.wx)||null}});
+    storeMine(srv.filter(b=>local.some(x=>x.id===b.id))); // 只更新這支手機原本有的；後台刪掉的就不再顯示
+    renderMyEntry();if(!$("myDlg").hidden)renderMine(srv);
+  }catch(_){}finally{myBusy=false}
+}
+function closeMine(){$("myDlg").hidden=true;document.body.style.overflow=""}
+
 /* ---------- 送出 ---------- */
 /* 成功訊息自動消失，不用再按一次 */
 function quick(msg,ms){const p=say(msg,true);setTimeout(()=>{const b=$("dlgBtn");if(!$("dlg").hidden)b.click()},ms);return p}
@@ -840,6 +946,7 @@ async function sendBooking(){
   try{if(typeof liff!=="undefined"&&liff.isLoggedIn())data.idToken=liff.getIDToken()||""}catch(e){}
   if(cp&&data.idToken)data.couponId=cp.id;
   if(wxDm&&data.idToken)data.dayMaster=wxDm;
+  if(wxSel&&main)data.wx={names:wxSel.names||"",hex:wxSel.hex||[],st:wxSel.st||[]};
   btn.textContent="預約送出中...";btn.disabled=true;$("sending").hidden=false;
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),15000);
   try{
@@ -849,6 +956,7 @@ async function sendBooking(){
     $("sending").hidden=true;
     if(res.result!=="success"){alert(res.message||"送出失敗，請再試一次或直接聯繫官方 LINE。");btn.textContent="送出預約";btn.disabled=false;fetchBackend();return}
     const finalTotal=Number.isFinite(res.totalPrice)?res.totalPrice:total;
+    saveMine({id:String(res.bookingId||""),date,time:`${h}:${m}`,items:items.join(" / "),price:finalTotal,discount:res.discount||0,status:"預約中",wx:wxSel&&main?{key:wxSel.key,names:wxSel.names||"",hex:wxSel.hex||[],st:wxSel.st||[]}:null});
     if(res.discount>0&&cp){lines.push(`• 折價券：${cp.title}（−NT$ ${res.discount}）`);coupons=coupons.filter(x=>x.id!==cp.id);selCoupon=""}
     const msg=`【美甲服務預約單】\n----------------------------\n${lines.join("\n")}\n----------------------------\n預計總金額：NT$ ${finalTotal} 元`;
     /* 從官方帳號聊天室打開（連結帶 ?chat=oa）→ 用客人自己的 LINE 自動傳出預約單，不花官方帳號額度 */
