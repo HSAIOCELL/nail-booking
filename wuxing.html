@@ -122,6 +122,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 .tr p{line-height:1.7!important}.tr p+p{margin-top:6px!important}
 .tr span.tp{background:#eef2e6;color:#5f7a66}
 .tr span{display:inline-block;margin-right:6px;padding:0 7px;border-radius:8px;background:#f2e0d9;font-size:12px;color:#a8705f;vertical-align:1px}
+.gi{margin:0 0 10px!important;padding:9px 11px;border-radius:12px;background:#fdf8ef;border:1.2px dashed #e3cfa3;font-size:13.5px!important;line-height:1.7!important}
 .gods{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 .gods div{padding:8px 4px;text-align:center;border-radius:12px 9px 13px 8px;background:#fdfbf7;border:1.2px solid #e0d6c8}
 .gods small{display:block;font-size:12px;color:var(--soft)}
@@ -192,7 +193,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220k"></script>
+<script src="wuxing-engine.js?v=20261220l"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -326,7 +327,7 @@ function report(r){
       <p>${esc(ptText)}</p>
     </div>
     <div class="rp-s"><div class="rp-t"><i></i>喜用神與忌神</div>
-      <div class="gods"><div><small>用神</small>${E(r.yong)}</div><div><small>喜神</small>${E(r.xi)}</div><div><small>忌神</small><span style="font-size:${r.ji.length>2?15:17}px;letter-spacing:.1em">${r.ji.map(E).join("")}</span></div></div>
+      ${R.godsIntro?`<p class="gi">${esc(R.godsIntro)}</p>`:""}<div class="gods"><div><small>用神</small>${E(r.yong)}</div><div><small>喜神</small>${E(r.xi)}</div><div><small>忌神</small><span style="font-size:${r.ji.length>2?15:17}px;letter-spacing:.1em">${r.ji.map(E).join("")}</span></div></div>
       <p>${why}最能幫你的是${E(r.yong)}（${relOf(D,r.yong)}的力量），它代表${nat(r.yong)}。</p>
       <p>${E(r.xi)}是喜神，會在旁邊幫用神一把；它代表${nat(r.xi)}。</p>
       <p>${jiL}是忌神，太多的時候容易讓你失去平衡，所以在顏色上會先少用一點。</p>

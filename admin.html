@@ -992,7 +992,7 @@ let WXSAVED={},WXC=null,wxDirty=false,wxEl="木",wxLib=null;
 function loadWxLib(){
   if(window.WX)return Promise.resolve();if(wxLib)return wxLib;
   const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261220k"));return wxLib;
+  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261220l"));return wxLib;
 }
 async function wxEnsure(){await loadWxLib();if(!WXC)WXC=WX.merge(WX.DEFAULT,WXSAVED)}
 async function wxCalc(){
@@ -1038,6 +1038,7 @@ async function renderWxSet(){
   <div class="ws"><h4>${ic("note")}報告文字</h4>
     <label class="f">日主（十天干）</label>${"甲乙丙丁戊己庚辛壬癸".split("").map(g=>`<label class="f">${g}</label><textarea data-wk="report.stems.${g}" maxlength="120">${esc(WXC.report.stems[g])}</textarea>`).join("")}
     <label class="f" style="margin-top:10px">身強身弱</label>${Object.keys(WXC.report.patterns).map(k=>`<label class="f">${k}</label><textarea data-wk="report.patterns.${k}" maxlength="200">${esc(WXC.report.patterns[k])}</textarea>`).join("")}
+    <label class="f">用神、喜神、忌神的說明</label><textarea data-wk="report.godsIntro" maxlength="200">${esc(WXC.report.godsIntro||"")}</textarea>
     <label class="f">報告最後的提醒</label><textarea data-wk="report.note" maxlength="200">${esc(WXC.report.note||"")}</textarea>
     <label class="f" style="margin-top:10px">個性與特長（十神）</label>${Object.keys(WXC.report.traits).map(k=>{const t=WXC.report.traits[k]||{};return `<label class="f">${esc(k)}・名稱</label><input type="text" data-wk="report.traits.${k}.name" maxlength="12" value="${esc(t.name||"")}"><label class="f">${esc(k)}・個性</label><textarea data-wk="report.traits.${k}.trait" maxlength="160">${esc(t.trait||"")}</textarea><label class="f">${esc(k)}・特長</label><textarea data-wk="report.traits.${k}.talent" maxlength="160">${esc(t.talent||"")}</textarea><label class="f">${esc(k)}・小提醒</label><textarea data-wk="report.traits.${k}.tip" maxlength="120">${esc(t.tip||"")}</textarea>`}).join("")}
     <label class="f" style="margin-top:10px">生活小開運（補用神、喜神）</label>${["木","火","土","金","水"].map(e=>{const a=WXC.report.actions[e]||{};return `<label class="f">${e}・活動</label><textarea data-wk="report.actions.${e}.do" maxlength="160">${esc(a.do||"")}</textarea><label class="f">${e}・旅行</label><textarea data-wk="report.actions.${e}.travel" maxlength="160">${esc(a.travel||"")}</textarea><label class="f">${e}・生活</label><textarea data-wk="report.actions.${e}.life" maxlength="160">${esc(a.life||"")}</textarea>`}).join("")}
