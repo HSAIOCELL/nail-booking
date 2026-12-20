@@ -212,11 +212,13 @@ let cfg={};try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||"null");if(c&&t
   try{const b=JSON.parse(localStorage.getItem(BIRTH_KEY)||"null");
     if(b&&b.y&&b.m&&b.d){$("by").value=b.y;$("bm").value=b.m;days();$("bd").value=b.d;$("bh").value=b.h??"";$("bi").disabled=$("bh").value==="";$("bi").value=b.mi||0;
       document.querySelectorAll(".sx button").forEach(x=>x.classList.toggle("on",x.dataset.g===String(b.g??0)));$("remember").checked=true}}catch(_){}
+  window.__autoCalc=/[?&]auto=1/.test(location.search)&&$("remember").checked; // 從預約頁點回來、又有記住生日 → 直接顯示結果
 })();
 
 /* 讀最新的五行設定（顏色、文字、設計費都可以在後台改） */
 const cfgReady=fetch(SCRIPT_URL,{cache:"no-store"}).then(r=>r.json()).then(d=>{if(d&&d.wuxing&&typeof d.wuxing==="object"){cfg=d.wuxing;try{localStorage.setItem(CFG_KEY,JSON.stringify(cfg))}catch(_){}}}).catch(()=>{});
 
+if(window.__autoCalc)setTimeout(()=>$("goBtn").click(),0);
 document.querySelectorAll(".sx button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".sx button").forEach(x=>x.classList.toggle("on",x===b))});
 $("goBtn").onclick=async()=>{
   const y=+$("by").value,m=+$("bm").value,d=+$("bd").value,h=$("bh").value;

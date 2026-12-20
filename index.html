@@ -253,6 +253,9 @@ select:disabled{opacity:.6}
 .wx-pick{display:flex;align-items:center;gap:12px;margin:-4px 0 16px;padding:12px 12px 12px 14px;border:1.5px solid var(--line);border-radius:18px 13px 20px 12px;background:linear-gradient(120deg,#fbf3ea,#f4e7f0);box-shadow:3px 3px 0 var(--sand);animation:pop .22s ease-out}
 .wx-sw{display:flex;flex-shrink:0}
 .wx-sw i{width:26px;height:34px;border-radius:13px 13px 9px 9px;border:1.3px solid rgba(75,64,57,.35);margin-right:-7px;box-shadow:1px 1px 0 rgba(255,255,255,.6) inset;background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%)}
+a.wx-pick{color:var(--ink);text-decoration:none;touch-action:manipulation}
+a.wx-pick:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sand)}
+.wx-go{flex-shrink:0;color:#b8964f}
 .wx-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px}
 .wx-tx small{font-size:12.5px;color:var(--soft)}
 .wx-x{flex-shrink:0;width:30px;height:30px;border:1.3px solid #cdbfae;border-radius:50%;background:#fff;color:var(--soft);font-size:16px;line-height:1;cursor:pointer}
@@ -308,7 +311,7 @@ select:disabled{opacity:.6}
     <div class="member" id="memberBox" hidden></div>
   </div>
 
-  <div class="wx-pick" id="wxPick" hidden></div>
+  <a class="wx-pick" id="wxPick" href="wuxing.html?auto=1" hidden></a>
 
   <div class="section">
     <div class="section-title s1-t" id="s1Head" onclick="openStep1()">Step 1. 預約日期與時間</div>
@@ -541,7 +544,9 @@ function renderWx(){
   const t2=document.createElement("small");t2.textContent=wxSel.names||"";
   const g=wxGift(),t3=document.createElement("small");t3.textContent="五行費用 +NT$ "+wxFee()+(g?(wxSel.key==="color"?`・送${g}`:`・選幸運色系送${g}`):"");
   tx.append(t1);if(wxSel.names)tx.append(t2);tx.append(t3);
-  b.append(sw,tx);
+  const ar=document.createElement("span");ar.className="wx-go";ar.innerHTML='<svg class="ic"><use href="#i-right"/></svg>';
+  b.href="wuxing.html?auto=1"+(OA_CHAT?"&chat=oa":""); // 點卡片回去看自己的幸運色（同一個月已解鎖，不用再付一次）
+  b.append(sw,tx,ar);
 }
 function loadCache(){try{const d=JSON.parse(localStorage.getItem(CACHE_KEY)||"null");if(isObj(d)){d.bookings=undefined;applyData(d)}}catch(e){}}
 function saveCache(){try{localStorage.setItem(CACHE_KEY,JSON.stringify({anchorDate:bAnchor,shiftGroup:bGroup,shiftType:bType,schedules:bSched,monthlyShiftTypes:bMonthly}))}catch(e){}}
