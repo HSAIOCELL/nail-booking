@@ -94,6 +94,8 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 .zp b{display:block;font-size:17px}.zp span{display:block;font-size:15px;font-weight:700;letter-spacing:.1em}.zp small{display:block;font-size:11.5px;color:var(--soft)}
 .fix{font-size:13px!important;color:#9a7b54}
 .school{margin:4px 0 12px!important;padding:9px 11px;border-radius:12px;background:#f6f3ee;font-size:13px!important;color:var(--soft);line-height:1.6!important}
+.rem{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14.5px;cursor:pointer}
+.rem input{width:19px;height:19px;margin:0;accent-color:#c98f80}
 .sx{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .sx button{padding:10px;border:1.5px solid var(--line);border-radius:14px 10px 15px 11px/11px 15px 10px 14px;background:#fff;font:inherit;font-size:16px;color:var(--ink)}
 .sx button.on{background:var(--blush);border-color:var(--rose);box-shadow:2px 3px 0 var(--sand)}
@@ -162,6 +164,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
       <label>性別</label>
       <div class="sx"><button type="button" class="on" data-g="0">女生</button><button type="button" data-g="1">男生</button></div>
     </div>
+    <label class="rem"><input type="checkbox" id="remember"><span>記住我的生日（只存在這支手機）</span></label>
     <div class="safe"><svg class="ic"><use href="#i-lock"/></svg>生日只在你的手機計算，不會上傳</div>
     <button class="go" type="button" id="goBtn"><svg class="ic"><use href="#i-spark"/></svg>看我的幸運色</button>
     <div class="err" id="err" hidden></div>
@@ -176,6 +179,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
 const BOOK_LIFF="https://liff.line.me/2011884932-heTsoGVG";
+const BIRTH_KEY="nail_wx_birth_v1"; // 客人勾「記住我的生日」才存，只在他自己的手機
 const CFG_KEY="nail_wx_cfg_v1"; // 只暫存「五行設定」（顏色、文字），不存任何生日資料
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,"0");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -192,6 +196,10 @@ let cfg={};try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||"null");if(c&&t
     $("bd").innerHTML='<option value="">日</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1} 日</option>`).join("");if(v&&+v<=n)$("bd").value=v};
   days();$("by").onchange=days;$("bm").onchange=days;
   $("bh").onchange=()=>{$("bi").disabled=$("bh").value===""};$("bi").disabled=true;
+  /* 記住我的生日：只存在客人自己的手機，不會上傳，你的後台也看不到 */
+  try{const b=JSON.parse(localStorage.getItem(BIRTH_KEY)||"null");
+    if(b&&b.y&&b.m&&b.d){$("by").value=b.y;$("bm").value=b.m;days();$("bd").value=b.d;$("bh").value=b.h??"";$("bi").disabled=$("bh").value==="";$("bi").value=b.mi||0;
+      document.querySelectorAll(".sx button").forEach(x=>x.classList.toggle("on",x.dataset.g===String(b.g??0)));$("remember").checked=true}}catch(_){}
 })();
 
 /* 讀最新的五行設定（顏色、文字、設計費都可以在後台改） */
@@ -205,6 +213,7 @@ $("goBtn").onclick=async()=>{
   const out=$("out");out.hidden=false;out.innerHTML='<div class="load"><i class="spin"></i>正在看你的幸運色</div>';
   await Promise.race([cfgReady,new Promise(r=>setTimeout(r,2500))]);
   const g=+(document.querySelector(".sx .on")||{dataset:{g:0}}).dataset.g;
+  try{if($("remember").checked)localStorage.setItem(BIRTH_KEY,JSON.stringify({y,m,d,h,mi:+$("bi").value||0,g}));else localStorage.removeItem(BIRTH_KEY)}catch(_){}
   let r;try{r=WX.analyze({y,m,d,hour:h===""?null:+h,minute:+$("bi").value||0,gender:g},cfg)}catch(e){out.innerHTML='<div class="err">計算時出了點問題，請再試一次</div>';return}
   render(r);
 };
