@@ -217,6 +217,12 @@ select:disabled{opacity:.6}
 .sending{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(251,248,241,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);animation:fadein .15s ease-out}
 .sending-c{display:flex;align-items:center;gap:10px;padding:14px 22px;background:var(--paper);border:1.6px solid var(--line);border-radius:20px 14px 22px 13px;box-shadow:3px 4px 0 var(--sand);font-size:16px;letter-spacing:.1em}
 .spin{width:20px;height:20px;border-radius:50%;border:2.4px solid #e6dccd;border-top-color:#c9a55e;animation:spin .7s linear infinite}
+.wx-entry{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:18px 13px 20px 12px;background:linear-gradient(115deg,#f4ecf6,#fbf1e8 55%,#eef2e6);color:var(--ink);text-decoration:none;box-shadow:3px 3px 0 var(--sand);transition:transform .12s;touch-action:manipulation}
+.wx-entry:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sand)}
+.wx-dots{display:flex;flex-shrink:0}
+.wx-dots i{width:14px;height:14px;border-radius:50%;border:1.2px solid rgba(75,64,57,.35);margin-right:-4px;box-shadow:0 0 0 1.5px #fbf7f1}
+.wx-et{flex:1;font-size:16.5px;letter-spacing:.1em;padding-left:6px}
+.wx-entry .ic{color:#b8964f}
 .wx-pick{display:flex;align-items:center;gap:12px;margin:-4px 0 16px;padding:12px 12px 12px 14px;border:1.5px solid var(--line);border-radius:18px 13px 20px 12px;background:linear-gradient(120deg,#fbf3ea,#f4e7f0);box-shadow:3px 3px 0 var(--sand);animation:pop .22s ease-out}
 .wx-sw{display:flex;flex-shrink:0}
 .wx-sw i{width:26px;height:34px;border-radius:13px 13px 9px 9px;border:1.3px solid rgba(75,64,57,.35);margin-right:-7px;box-shadow:1px 1px 0 rgba(255,255,255,.6) inset;background-image:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%)}
@@ -259,6 +265,8 @@ select:disabled{opacity:.6}
     <h2><span>美甲服務預約選單</span></h2>
     <svg class="orn" viewBox="0 0 176 16" aria-hidden="true"><path d="M4 9Q26 4 58 8T80 8"/><path d="M96 8Q122 12 152 8T172 9"/><path d="M88 2C88.6 6 90 7.4 94 8 90 8.7 88.6 10 88 14 87.4 10 86 8.7 82 8 86 7.4 87.4 6 88 2Z" fill="#fff6d8"/></svg>
   </div>
+
+  <a class="wx-entry" id="wxEntry" href="wuxing.html"><span class="wx-dots"><i style="background:#2f5a46"></i><i style="background:#a8283a"></i><i style="background:#cdb39a"></i><i style="background:#f1ede6"></i><i style="background:#1f2b4d"></i></span><span class="wx-et">看我的五行幸運色</span><svg class="ic"><use href="#i-right"/></svg></a>
 
   <div id="frontendReminder"><svg class="ic"><use href="#i-note"/></svg> 目前正值 15 號至 20 號期間，請留意下兩個月的最新班表與預約動態！</div>
 
@@ -449,7 +457,7 @@ function flash(el){try{el.animate([{transform:"scale(1)"},{transform:"scale(1.02
 
 document.addEventListener("DOMContentLoaded",()=>{
   const d=new Date().getDate(); if(d>=15&&d<=20)$("frontendReminder").style.display="block";
-  memberFromCache(); initLiff(); loadCache(); initCal(); initWx(); fetchBackend();
+  memberFromCache(); initLiff(); loadCache(); initCal(); initWx(); renderWx(); fetchBackend();
   if(SITE_NOTICE)say(SITE_NOTICE); // 開啟時的公告視窗（不要時把 SITE_NOTICE 改成 ""）
 });
 window.addEventListener("pageshow",()=>{const b=document.querySelector(".submit-btn");if(b){b.textContent="送出預約";b.disabled=false}});
@@ -482,6 +490,7 @@ function initWx(){
   onSelectionChange();renderWx();
 }
 function renderWx(){
+  const e=$("wxEntry");if(e){e.hidden=!!wxSel;if(OA_CHAT)e.href="wuxing.html?chat=oa"}
   const b=$("wxPick");if(!wxSel){b.hidden=true;return}
   b.hidden=false;b.textContent="";
   const sw=document.createElement("span");sw.className="wx-sw";(wxSel.hex.length?wxSel.hex:["#d8c08a"]).forEach(h=>{const i=document.createElement("i");i.style.backgroundColor=h;sw.appendChild(i)});

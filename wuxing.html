@@ -176,6 +176,7 @@ function nails(kind,c1,c2,styles){
 function bookUrl(r,x){
   const q=new URLSearchParams({wx:x.key,c1:x.main,n:x.title,cn:x.colors.map(c=>c.name).join("＋"),hx:x.colors.map(c=>c.hex).join(","),dm:r.dayMaster});
   if(x.jump)q.set("c2",x.jump);if(x.styles.length)q.set("st",x.styles.join(","));
+  try{if(new URLSearchParams(location.search).get("chat")==="oa")q.set("chat","oa")}catch(_){} // 從官方帳號進來的，回預約頁一樣能自動送出
   const inLine=/\bLine\//i.test(navigator.userAgent);
   return (inLine?BOOK_LIFF+"?":"index.html?")+q.toString();
 }
