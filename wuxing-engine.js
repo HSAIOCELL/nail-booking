@@ -48,12 +48,17 @@
         從殺: "你命盤裡「壓力與規範」的力量特別強，日主選擇順著它走。不用硬補自己，接受挑戰、順勢而為，反而會越走越好。",
         從兒: "你命盤裡「才華與表達」的力量特別強，日主選擇順著它走。不用硬補自己，盡情發揮創意和表達，就是最順的方向。"
       },
-      traits: {                                                            // 性格與特長：取八字裡最明顯的兩種十神力量
-        比劫: { name: "同伴的力量（比肩、劫財）", trait: "獨立、有主見、重義氣，朋友在你心中很重要。", talent: "意志力強、能堅持到底，也很懂得和夥伴互相扶持。" },
-        印: { name: "支持的力量（正印、偏印）", trait: "溫和、善良、有包容心，喜歡思考和學習新事物。", talent: "學習力好、理解力強，很會照顧和安撫身邊的人。" },
-        食傷: { name: "才華的力量（食神、傷官）", trait: "聰明、有創意、表達力強，重視自由和美感。", talent: "很有藝術天分和品味，擅長表達，也很會把想法變成作品。" },
-        財: { name: "經營的力量（正財、偏財）", trait: "務實、細心、有行動力，重視生活品質。", talent: "很會規劃和安排，對機會很敏銳，能把日子經營得有聲有色。" },
-        官殺: { name: "責任的力量（正官、七殺）", trait: "有責任感、自律，重視規則和承諾。", talent: "做事有條理、讓人放心，遇到壓力反而更能發揮。" }
+      traits: {                                                            // 性格與特長：取八字裡最明顯的兩種十神（文字後台可改）
+        比肩: { name: "自己的力量", trait: "你很有自己的想法，決定好的事不太會被別人左右。比起依賴別人，你更習慣自己把事情搞定，遇到困難常常是咬著牙自己撐過去。", talent: "自我管理能力強，能長時間專注在一件事上；給人穩定、靠得住的感覺，朋友有事也會第一個想到你。", tip: "太習慣自己扛的時候，記得累了也可以開口請別人幫忙。" },
+        劫財: { name: "同伴的力量", trait: "你個性直爽、重感情也重義氣，對朋友很大方，喜歡熱鬧、有人一起的感覺；遇到競爭時，好勝心會被點燃。", talent: "行動力和衝勁很強，說做就做；很會帶動氣氛，在團體裡常是把大家凝聚起來的人。", tip: "對人太大方時，記得也要照顧好自己的荷包和體力。" },
+        食神: { name: "享受的力量", trait: "你個性溫和隨和、懂得享受生活，喜歡美食、好看的東西和舒服的節奏，和你相處的人常會覺得很放鬆。", talent: "品味好、生活美感強，做事有自己的步調和細膩度；很會把簡單的東西做得精緻又有溫度。", tip: "太追求舒服時容易拖延，給自己一點小目標會更有成就感。" },
+        傷官: { name: "才華的力量", trait: "你腦筋轉得快、想法多，對美和細節很敏感，不喜歡照本宣科，總想用自己的方式做出不一樣的東西。", talent: "創意和表達力很強，擅長搭配、設計，把抽象的感覺變成具體的作品；說話有感染力，很能打動人。", tip: "對自己和別人的要求都偏高，偶爾放過自己，會更快樂。" },
+        偏財: { name: "機會的力量", trait: "你大方、反應快、人緣好，喜歡認識新朋友、嘗試新事物，對生活充滿好奇心。", talent: "很會抓住機會、靈活變通，人脈經營得好，常常能在對的時間遇到對的人。", tip: "興趣和機會一多，記得挑最重要的先做。" },
+        正財: { name: "踏實的力量", trait: "你務實、踏實又細心，做事一步一腳印，重視安全感和穩定的生活。", talent: "很會規劃時間和金錢，對數字有概念；交代給你的事情，通常都會被處理得妥妥當當。", tip: "太求穩時容易錯過新機會，偶爾給自己一點冒險的空間。" },
+        七殺: { name: "魄力的力量", trait: "你有魄力、敢衝，面對挑戰不容易退縮，壓力越大反而越能激發鬥志。", talent: "決斷力和執行力強，遇到突發狀況也能很快做出判斷，是關鍵時刻靠得住的人。", tip: "習慣緊繃的時候，記得適時放鬆，別讓壓力一直累積。" },
+        正官: { name: "責任的力量", trait: "你有責任感、守規矩、重承諾，做事有分寸，在別人眼中是正直可靠的人。", talent: "組織力和條理很好，能把複雜的事情安排得井井有條；值得信任，很容易得到別人的託付。", tip: "太在意別人的眼光時會綁手綁腳，記得你自己的感受也很重要。" },
+        偏印: { name: "直覺的力量", trait: "你直覺敏銳、想法獨特，喜歡研究自己有興趣的事物，有時候需要一點獨處的時間來充電。", talent: "觀察力和領悟力很強，常能看到別人忽略的細節；對特別的領域很容易鑽研出自己的心得。", tip: "想太多時容易鑽牛角尖，找信任的人聊聊會輕鬆很多。" },
+        正印: { name: "溫柔的力量", trait: "你溫和、善良、有包容心，很會體諒別人，身邊的人常會覺得被你照顧到。", talent: "學習能力好、理解力強，很會傾聽和安撫情緒；也常得到長輩和貴人的幫忙。", tip: "太為別人著想的時候，別忘了也要好好照顧自己的需要。" }
       },
       geju: {
         正官格: "正官格的人重視規矩和責任感，做事穩重有分寸，很容易讓人信任。",
@@ -223,6 +228,9 @@
     stems.forEach(g => add(GAN_EL[g], st.stem));
     const branches = [["year", P.year[1]], ["month", P.month[1]], ["day", P.day[1]]].concat(hasTime ? [["time", P.time[1]]] : []);
     branches.forEach(([k, z]) => (HIDE[z] || []).forEach((g, i) => add(GAN_EL[g], st.branch * (st.hide[i] || 0) * (k === "month" ? st.monthMul : 1))));
+    const tgw = {}; // 十神力量（性格與特長用）：天干 + 地支藏干，月令加倍
+    stems.forEach(g => { const t = tenGod(dm, g); tgw[t] = (tgw[t] || 0) + st.stem; });
+    branches.forEach(([k, z]) => HIDE[z].forEach((g, i) => { const t = tenGod(dm, g); tgw[t] = (tgw[t] || 0) + st.branch * (st.hide[i] || 0) * (k === "month" ? st.monthMul : 1); }));
     const support = grp.比劫 + grp.印, oppose = grp.食傷 + grp.財 + grp.官殺, ratio = support / Math.max(1e-9, support + oppose);
 
     // ---- 子平：得令、得地、得勢 ----
@@ -297,7 +305,7 @@
     designs.forEach(x => { x.price = 850 + (x.jump ? 50 : 0) + x.styles.length * 50 + x.fee; });
 
     return {
-      pillars: P, gods, timeFix, geju, dayun, zp, method: useZp ? "ziping" : "score", hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,
+      pillars: P, gods, tgw, timeFix, geju, dayun, zp, method: useZp ? "ziping" : "score", hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,
       year: yGZ, month: mGZ, season, scores: S, log, primary, accent, avoid,
       colors: { main: c1, accent: c2, avoid: cAvoid },
       text: { main: cfg.elements[primary].main, accent: cfg.elements[accent].accent, avoid: cfg.elements[avoid].avoid, season: cfg.seasonText[season] || "" },
