@@ -186,7 +186,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220f"></script>
+<script src="wuxing-engine.js?v=20261220g"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -323,7 +323,7 @@ function report(r){
 const ymNow=()=>{const d=new Date(Date.now()+8*3600e3);return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")};
 const UNLOCK_KEY="nail_wx_unlock_v1",chartKey=r=>Object.values(r.pillars).join("")+(r.dayun&&r.dayun.current?r.dayun.current.gz:"");
 function isUnlocked(r){try{const u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||"null");return !!u&&u.ym===ymNow()&&u.k===chartKey(r)}catch(_){return false}}
-function feeOf(r,k){const v=Number(((r.cfg||{}).fees||{})[k]);return Number.isFinite(v)&&v>=0?v:150}
+function feeOf(r,k){const v=Number(((r.cfg||{}).fees||{})[k]);return Number.isFinite(v)&&v>=0?v:200}
 /* 免費：只看八字、日主這些基本資訊；解鎖（同意付費）才看幸運色和完整解析 */
 function renderBasic(r){
   const out=$("out"),P=r.pillars;

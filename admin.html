@@ -823,8 +823,16 @@ async function manualAddBooking(){
 /* ---------- 點選修改預約項目 ---------- */
 const STYLE_LIST=["貓眼","立體不規則造型","法式","鏡面銀","漸層","小飾品/貼紙","格紋","暈染","海莉款","指定圖案"];
 let ED={};
-function listPrice(e){let t=0;const gel=e.main||e.jump||e.type;if(e.removal)t+=gel?150:200;if(e.main)t+=700;if(e.jump)t+=50;
-  if(e.type){const n=e.styles.length;t+=e.type==="局部造型"?n*50:50+n*50;if(e.styles.includes("指定圖案"))t+=30}return t}
+/* ===== 價目表（跟預約頁、Google 程式一致）===== */
+const PRICE={main:850,jump:50,removalWith:150,removalOnly:400};
+const PART_PRICE={"貓眼":50,"鏡面銀":50,"小飾品/貼紙":50,"法式":50,"漸層":50,"暈染":100,"格紋":100,"海莉款":100,"立體不規則造型":100};
+const DRAW_PATTERNS=["隨機花花","隨機蝴蝶結","隨機星星"];
+const styleMax=t=>t==="十指造型"?5:3;
+function stylePrice(type,styles,custom){const n=styles.length;if(type==="十指造型")return n*(n<=2?80:100);
+  return styles.reduce((a,s)=>a+(s==="指定圖案"?(DRAW_PATTERNS.includes(String(custom||"").trim())?80:100):(PART_PRICE[s]||50)),0)}
+function wxFeeOf(w){if(!w)return 0;const f=(WXSAVED&&WXSAVED.fees)||{},v=Number(f[w==="五行解析"?"reading":"color"]);return isFinite(v)&&v>=0?v:200}
+function listPrice(e){let t=0;const gel=e.main||e.jump||e.type;if(e.removal)t+=gel?PRICE.removalWith:PRICE.removalOnly;if(e.main)t+=PRICE.main;if(e.jump)t+=PRICE.jump;
+  if(e.type)t+=stylePrice(e.type,e.styles,e.custom);if(e.main)t+=wxFeeOf(e.wx);return t}
 function buildItems(e,orig){
   const g=re=>{const m=String(orig||"").match(re);return m?m[1].trim():""};
   const a=[];if(e.removal)a.push("需要卸甲");
@@ -833,11 +841,13 @@ function buildItems(e,orig){
   if(e.type&&e.styles.length)a.push(e.type+": "+e.styles.join(", "));
   const cu=g(/指定圖案細節\s*[:：]\s*([^/]+)/);if(cu&&e.styles.includes("指定圖案"))a.push("指定圖案細節: "+cu);
   const tn=g(/色調風格\s*[:：]\s*([^/]+)/);if(tn&&(e.main||e.jump))a.push("色調風格: "+tn);
+  if(e.wx&&e.main)a.push("五行設計: "+e.wx);
   return a.join(" / ");
 }
 function editItems(id){
   const b=B.find(x=>x.bookingId===id);if(!b)return;const o=parseSvc(b.items),t=String(b.items||"");
-  ED[id]={removal:o.removal,main:/單色/.test(t)||(o.main&&!o.removal)||!!o.type,jump:o.jump,type:o.styles.length?(o.type||"局部造型"):"",styles:o.styles.slice(0,4),setPrice:true};
+  ED[id]={removal:o.removal,main:/單色/.test(t)||(o.main&&!o.removal)||!!o.type,jump:o.jump,type:o.styles.length?(o.type||"局部造型"):"",styles:o.styles.slice(0,5),setPrice:true,
+    custom:((t.match(/指定圖案細節\s*[:：]\s*([^/]+)/)||[])[1]||"").trim(),wx:((t.match(/五行設計\s*[:：]\s*([^/]+)/)||[])[1]||"").trim()};
   drawIE(id);
 }
 function drawIE(id){
@@ -847,7 +857,7 @@ function drawIE(id){
   const items=buildItems(e,b.items),c2=costOf({items,date:b.date}),lp=listPrice(e),ok=e.removal||e.main;
   p.innerHTML=`<h5>服務</h5><div class="chips">${ch("removal",1,"卸甲",e.removal)}${ch("main",1,"單色",e.main)}${ch("jump",1,"跳色",e.jump,!e.main)}</div>
   <h5>造型</h5><div class="chips">${ch("type","","不做造型",!e.type,!e.main)}${ch("type","局部造型","局部",e.type==="局部造型",!e.main)}${ch("type","十指造型","十指",e.type==="十指造型",!e.main)}</div>
-  ${e.type?`<h5>款式（最多 4 個，已選 ${e.styles.length}）</h5><div class="chips">${STYLE_LIST.map(s=>ch("style",s,s,e.styles.includes(s),!e.styles.includes(s)&&e.styles.length>=4)).join("")}</div>`:""}
+  ${e.type?`<h5>款式（最多 ${styleMax(e.type)} 個，已選 ${e.styles.length}）</h5><div class="chips">${STYLE_LIST.map(s=>ch("style",s,s,e.styles.includes(s),!e.styles.includes(s)&&e.styles.length>=styleMax(e.type))).join("")}</div>`:""}
   <div class="live">${ok?`工時 <b>${c2.hours}</b> 小時・成本 <b>${money(c2.total)}</b><br>價目表價格 <b>${money(lp)}</b>`:"請至少選「卸甲」或「單色」"}</div>
   <label><input type="checkbox" ${e.setPrice?"checked":""} onchange="ED['${id}'].setPrice=this.checked">金額一起改成價目表價格（${money(Math.max(0,lp-(+b.discount||0)))}${+b.discount?"，已扣折價券":""}）</label>
   <div class="btns"><button class="btn alt" type="button" data-a="rerender">取消</button><button class="btn" type="button" data-a="isave" data-id="${id}" ${ok?"":"disabled"}>${ic("check")}儲存項目</button></div>`;
@@ -857,8 +867,8 @@ function ieTap(v){
   if(k==="removal")e.removal=!e.removal;
   else if(k==="main"){e.main=!e.main;if(!e.main){e.jump=false;e.type="";e.styles=[]}}
   else if(k==="jump")e.jump=!e.jump;
-  else if(k==="type"){e.type=val;if(!val)e.styles=[];else if(!e.styles.length)e.styles=[]}
-  else if(k==="style"){const i=e.styles.indexOf(val);if(i>=0)e.styles.splice(i,1);else if(e.styles.length<4)e.styles.push(val)}
+  else if(k==="type"){e.type=val;if(!val)e.styles=[];else e.styles=e.styles.slice(0,styleMax(val))}
+  else if(k==="style"){const i=e.styles.indexOf(val);if(i>=0)e.styles.splice(i,1);else if(e.styles.length<styleMax(e.type))e.styles.push(val)}
   if(e.type&&!e.styles.length&&k!=="type"&&k!=="style"){}
   drawIE(id);
 }
@@ -982,7 +992,7 @@ let WXSAVED={},WXC=null,wxDirty=false,wxEl="木",wxLib=null;
 function loadWxLib(){
   if(window.WX)return Promise.resolve();if(wxLib)return wxLib;
   const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261220f"));return wxLib;
+  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261220g"));return wxLib;
 }
 async function wxEnsure(){await loadWxLib();if(!WXC)WXC=WX.merge(WX.DEFAULT,WXSAVED)}
 async function wxCalc(){
