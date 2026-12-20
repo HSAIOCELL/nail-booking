@@ -192,7 +192,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220j"></script>
+<script src="wuxing-engine.js?v=20261220k"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -279,6 +279,11 @@ function report(r){
       <p>你的八字裡最明顯的是${top.map(k=>`「${esc(k)}」`).join("和")}這兩股力量：</p>
       ${top.map(k=>`<div class="tr"><b>${esc(k)}・${esc(TR[k].name||"")}</b><p><span>個性</span>${esc(TR[k].trait||"")}</p><p><span>特長</span>${esc(TR[k].talent||"")}</p>${TR[k].tip?`<p><span class="tp">小提醒</span>${esc(TR[k].tip)}</p>`:""}</div>`).join("")}
     </div>`:"";
+  const AC=R.actions||{},actEls=[r.yong,r.xi].filter((e,i,a)=>AC[e]&&a.indexOf(e)===i);
+  const actSec=actEls.length?`<div class="rp-s"><div class="rp-t"><i></i>生活小開運</div>
+      <p>除了指尖的顏色，也可以用生活中的小行動，把${actEls.map(E).join("和")}的能量補起來：</p>
+      ${actEls.map(e=>`<div class="tr"><b style="color:${ELC[e]}">補${esc(e)}${e===r.yong?"（用神）":"（喜神）"}</b><p><span>活動</span>${esc(AC[e].do||"")}</p><p><span>旅行</span>${esc(AC[e].travel||"")}</p><p><span>生活</span>${esc(AC[e].life||"")}</p></div>`).join("")}
+    </div>`:"";
   const most=ELS.slice().sort((a,b)=>T[b]-T[a])[0],least=ELS.slice().sort((a,b)=>T[a]-T[b])[0];
   const pt=r.pattern,pct=Math.round(r.ratio*100),z=r.zp||{},zpOn=r.method==="ziping"&&!pt.startsWith("從");
   const zpBox=(k,v,d)=>`<div class="${v>=1?"ok":v>0?"half":""}"><b>${v>=1?"✓":v>0?"△":"✕"}</b><span>${k}</span><small>${d}</small></div>`;
@@ -338,6 +343,7 @@ function report(r){
       <p>${sumUp}</p>
       <p>綜合你的命盤${r.dayun&&r.dayun.current?"、大運":""}、今年和這個月，這個月最適合 <b>${esc(c.main.name)}</b>（${E(r.primary)}），再用 <b>${esc(c.accent.name)}</b>（${E(r.accent)}）點綴，${E(r.avoid)}的顏色先休息一下。</p>
     </div>
+    ${actSec}
     <p class="school">${esc(R.note||"")}</p>
   </div>`;
 }
