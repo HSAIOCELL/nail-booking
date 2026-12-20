@@ -159,7 +159,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220b"></script>
+<script src="wuxing-engine.js?v=20261220c"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -249,7 +249,7 @@ function report(r){
       <div class="pz">${pz}</div>
       ${r.timeFix?`<p class="fix">出生時間已校正（${esc(r.timeFix.notes.join("、"))}），用 ${esc(r.timeFix.used)} 排盤</p>`:""}
       <p>你的日主是 <b class="e" style="color:${ELC[D]}">${esc(r.dayMaster)}</b>。日主就是「你自己」，${esc((R.stems||{})[r.dayMaster[0]]||"")}</p>
-      ${r.geju?`<p>出生月份的主氣是「${esc(r.gods.month.branch)}」，所以格局屬於<b>「${esc(r.geju)}」</b>。</p>`:""}
+      ${r.geju?`<p>出生月份的主氣是「${esc(r.gods.month.branch)}」，所以格局屬於<b>「${esc(r.geju)}」</b>。${esc((R.geju||{})[r.geju]||"")}</p>`:""}
     </div>
     <div class="rp-s"><div class="rp-t"><i></i>五行分布</div>
       <div class="bars">${bars}</div>
