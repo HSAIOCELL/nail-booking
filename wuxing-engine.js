@@ -177,7 +177,7 @@
     const sStyles = (cfg.seasonStyles[season] || []).slice(0, 2);
     const fee = Number.isFinite(+cfg.fees.color) ? +cfg.fees.color : 200;
     const designs = [
-      { key: "color", title: "五行色系", fee, desc: `${c1.name}當主色，${c2.name}可以當跳色或點綴`, main: c1.booking, jump: "", styles: [], colors: [c1, c2] }
+      { key: "color", title: "五行色系", fee, desc: `${c1.name}當主色，${c2.name}跳色`, main: c1.booking, jump: c2.booking !== c1.booking ? c2.booking : "", styles: [], colors: [c1, c2] }
     ];
     designs.forEach(x => { x.price = 700 + (x.jump ? 50 : 0) + x.styles.length * 50 + x.fee; });
 
