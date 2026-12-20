@@ -478,8 +478,7 @@ let bAnchor="2026-10-23",bGroup="B",bType="夜班",bMonthly={},bSched={},booking
 let member=null,coupons=[],selCoupon="",basePrice=0;
 /* 從五行幸運色頁帶過來的款式 */
 let bWx={},wxSel=null,wxDm="";
-const WX_FEE_DEF={balance:100,main:300,season:500};
-const wxFee=()=>{if(!wxSel)return 0;const f=isObj(bWx.fees)?bWx.fees:{},v=Number(f[wxSel.key]);return Number.isFinite(v)&&v>=0&&v<=10000?v:WX_FEE_DEF[wxSel.key]};
+const wxFee=()=>{if(!wxSel)return 0;const f=isObj(bWx.fees)?bWx.fees:{},v=Number(f.color);return Number.isFinite(v)&&v>=0&&v<=10000?v:200};
 
 /* 輸入淨化：去控制字元、限長、移除開頭的 = + - @（防 Google Sheets 公式注入） */
 function cleanText(v,max){return String(v||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,max).replace(/^[=+\-@]+/,"")}
@@ -506,8 +505,8 @@ function applyData(d){
 function initWx(){
   if(wxSel)return;
   let q;try{q=new URLSearchParams(location.search)}catch(_){return}
-  const k=q.get("wx"),title=k==="season"?q.get("n"):({balance:"平衡款",main:"本月主推款"})[k];
-  if(!k||!title||(k==="season"&&!/^[春夏秋冬]季限定款$/.test(title)))return;
+  const k=q.get("wx"),title=k?"五行色系":"";
+  if(!k||!title)return;
   const opt=v=>[...$("mainColor").options].some(o=>o.value===v&&v);
   const c1=q.get("c1")||"",c2=q.get("c2")||"";if(!opt(c1))return;
   const ok=new Set([...document.querySelectorAll('input[name="style"]')].map(x=>x.value));
@@ -525,7 +524,7 @@ function renderWx(){
   b.hidden=false;b.textContent="";
   const sw=document.createElement("span");sw.className="wx-sw";(wxSel.hex.length?wxSel.hex:["#d8c08a"]).forEach(h=>{const i=document.createElement("i");i.style.backgroundColor=h;sw.appendChild(i)});
   const tx=document.createElement("span");tx.className="wx-tx";
-  const t1=document.createElement("b");t1.textContent="五行幸運色・"+wxSel.title;
+  const t1=document.createElement("b");t1.textContent="五行幸運色";
   const t2=document.createElement("small");t2.textContent=wxSel.names||"";
   const t3=document.createElement("small");t3.textContent="設計費 +NT$ "+wxFee();
   tx.append(t1);if(wxSel.names)tx.append(t2);tx.append(t3);
@@ -878,7 +877,7 @@ function renderMine(list){
       if(b.wx&&Array.isArray(b.wx.hex)&&b.wx.hex.length){
         const wx=document.createElement("div");wx.className="my-wx";
         wx.innerHTML='<b></b><div class="my-hand">'+myNails({...b.wx,title:wxTitle})+'</div><small></small>';
-        wx.querySelector("b").textContent="五行幸運色・"+(wxTitle||"五行款");wx.querySelector("small").textContent=String(b.wx.names||"");
+        wx.querySelector("b").textContent=wxTitle&&wxTitle!=="五行色系"?"五行幸運色・"+wxTitle:"五行幸運色";wx.querySelector("small").textContent=String(b.wx.names||"");
         c.appendChild(wx);
       }else if(wxTitle){const li=document.createElement("li");li.textContent="五行設計："+wxTitle;ul.appendChild(li)}
       box.appendChild(c);

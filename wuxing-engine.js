@@ -20,7 +20,7 @@
     strength: { stem: 10, branch: 10, monthMul: 3, hide: [1, 0.5, 0.3] }, // 天干分、地支分、月令倍數、藏干本氣/中氣/餘氣
     thresholds: { congStrong: 0.8, congWeak: 0.15, neutral: 0.04, strictRoot: 1 }, // 從強、從弱、中和範圍（日主力量比例）；strictRoot=1：地支本氣有根就不算從格
     tiaohou: { need: 0.12, bonus: 1, warmAlt: "土", coolAlt: "金" },       // 調候：寒（燥）局裡火（水）低於這個比例就要補
-    fees: { balance: 100, main: 300, season: 500 },                        // 五行設計費
+    fees: { color: 200 },                                                  // 五行色系設計費（一律同價）
     seasonStyles: { 春: ["暈染", "小飾品/貼紙"], 夏: ["漸層", "鏡面銀"], 秋: ["貓眼", "格紋"], 冬: ["貓眼", "小飾品/貼紙"] },
     seasonText: {
       春: "春天的指尖，適合一點輕盈的花開感。",
@@ -175,10 +175,9 @@
     const pickColor = (e, off) => { const c = cfg.elements[e].colors; return c[(mGZ.charCodeAt(1) + off) % c.length] || c[0]; };
     const c1 = pickColor(primary, 0), c2 = pickColor(accent, 1), cAvoid = cfg.elements[avoid].colors[0];
     const sStyles = (cfg.seasonStyles[season] || []).slice(0, 2);
+    const fee = Number.isFinite(+cfg.fees.color) ? +cfg.fees.color : 200;
     const designs = [
-      { key: "balance", title: "平衡款", fee: +cfg.fees.balance, desc: `${c1.name}單色`, main: c1.booking, jump: "", styles: [], colors: [c1] },
-      { key: "main", title: "本月主推款", fee: +cfg.fees.main, desc: `${c1.name}貓眼為底，${c2.name}跳色點綴`, main: c1.booking, jump: c2.booking, styles: ["貓眼"], colors: [c1, c2] },
-      { key: "season", title: `${season}季限定款`, fee: +cfg.fees.season, desc: `${c1.name}＋${c2.name}，${sStyles.join("、")}的${season}季設計`, main: c1.booking, jump: c2.booking, styles: sStyles, colors: [c1, c2] }
+      { key: "color", title: "五行色系", fee, desc: `${c1.name}當主色，${c2.name}可以當跳色或點綴`, main: c1.booking, jump: "", styles: [], colors: [c1, c2] }
     ];
     designs.forEach(x => { x.price = 700 + (x.jump ? 50 : 0) + x.styles.length * 50 + x.fee; });
 

@@ -191,13 +191,13 @@ function render(r){
       <div class="away"><i style="background-color:${esc(c.avoid.hex)}"></i><span>${esc(r.text.avoid)}</span></div>
       <p class="season"><svg class="ic" style="width:15px;height:15px;color:#c9a55e"><use href="#i-moon"/></svg> ${esc(r.text.season)}</p>
     </div>
-    <div class="h2"><svg class="ic"><use href="#i-spark"/></svg>用幸運色做的款式</div>
-    <div class="ds">${[r.designs[1],r.designs[0],r.designs[2]].map(x=>`
-      <div class="d${x.key==="main"?" hot":""}">
-        <div class="d-top"><b>${esc(x.title)}${x.key==="main"?'<span class="badge">推薦</span>':""}</b><span class="price">NT$ ${x.price.toLocaleString("en-US")} <small>起</small></span></div>
+    <div class="h2"><svg class="ic"><use href="#i-spark"/></svg>用幸運色預約</div>
+    <div class="ds">${r.designs.map(x=>`
+      <div class="d hot">
+        <div class="d-top"><b>${esc(x.title)}</b><span class="price">NT$ ${x.price.toLocaleString("en-US")} <small>起</small></span></div>
         <div class="hand">${nails(x.key,x.colors[0],x.colors[1]||x.colors[0],x.styles)}</div>
         <p>${esc(x.desc)}</p>
-        <a class="book" href="${esc(bookUrl(r,x))}">就做這款</a>
+        <a class="book" href="${esc(bookUrl(r,x))}">用這組色系預約</a>
       </div>`).join("")}</div>
     <button class="again" type="button" id="againBtn">重新輸入</button>
   </div>`;
