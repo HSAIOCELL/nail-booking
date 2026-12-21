@@ -122,6 +122,13 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 .tr p{line-height:1.7!important}.tr p+p{margin-top:6px!important}
 .tr span.tp{background:#eef2e6;color:#5f7a66}
 .tr span{display:inline-block;margin-right:6px;padding:0 7px;border-radius:8px;background:#f2e0d9;font-size:12px;color:#a8705f;vertical-align:1px}
+.gi.plain{background:#f6f3ee;border:0}.gi.plain p{font-size:13.5px!important}
+.cyc{display:flex;align-items:center;justify-content:center;gap:4px;margin:2px 0 10px}
+.cyc b{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-size:15px}
+.cyc i{font-style:normal;color:var(--soft);font-size:12px}
+.sub{margin:0 0 6px!important;font-size:13.5px!important;font-weight:700;color:var(--soft)}
+.why{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fbf1ee;border:1.2px solid #ecd3ca}
+.why>b{display:block;font-size:14.5px;margin-bottom:4px}.why p{margin:0!important;font-size:14px!important;line-height:1.75!important}
 .gi{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fdf8ef;border:1.2px dashed #e3cfa3}
 .gi p{margin:0!important;font-size:14px!important;line-height:1.7!important}
 .gi p+p{margin-top:8px!important}
@@ -196,7 +203,7 @@ select:focus{box-shadow:2px 3px 0 var(--sand)}
 </main>
 
 <script src="lib/lunar.js"></script>
-<script src="wuxing-engine.js?v=20261220m"></script>
+<script src="wuxing-engine.js?v=20261221a"></script>
 <script>
 "use strict";
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzu25rQUBTULTCgpqFnSfx21oVWyb1LoFnqQtGLGGUhJ6UFCHzu7po873wKRphQEQEkIg/exec";
@@ -274,6 +281,8 @@ const GE={甲:"木",乙:"木",丙:"火",丁:"火",戊:"土",己:"土",庚:"金",
 const ELS=["木","火","土","金","水"];
 const E=e=>`<b class="e" style="color:${ELC[e]||"inherit"}">${esc(e)}</b>`;
 function relOf(D,e){const i=(ELS.indexOf(e)-ELS.indexOf(D)+5)%5;return["和你同類、陪伴你","你生出來的、代表你的才華和表達","你掌握的、代表財富和成果","管束你的、代表壓力和規範","生你的、代表支持和照顧"][i]}
+const lines=(t,cls)=>t?`<div class="${cls||"gi"}">${String(t).split(/[。\n]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.{1,6})[：:](.+)$/);return m?`<p><span>${esc(m[1])}</span>${esc(m[2])}</p>`:`<p>${esc(x)}</p>`}).join("")}</div>`:"";
+const GEN={木:"火",火:"土",土:"金",金:"水",水:"木"},KE={木:"土",土:"水",水:"火",火:"金",金:"木"};
 function report(r){
   const R=(r.cfg&&r.cfg.report)||{},D=r.dmEl,P=r.pillars,T=r.totals,sum=ELS.reduce((a,e)=>a+T[e],0)||1;
   const pz=[["年柱",P.year],["月柱",P.month],["日柱",P.day],["時柱",P.time]].map(([k,gz],i)=>gz?`<div${i===2?' class="me"':""}><small>${k}</small><span style="color:${ELC[GE[gz[0]]]}">${esc(gz[0])}</span><span style="color:${ELC[GE[gz[1]]]}">${esc(gz[1])}</span><em>${esc((r.gods&&r.gods[["year","month","day","time"][i]]||{}).stem||"")}</em><em>${esc((r.gods&&r.gods[["year","month","day","time"][i]]||{}).branch||"")}</em></div>`:`<div><small>${k}</small><span style="color:#cfc6b8">－</span><span style="color:#cfc6b8">－</span><em>沒填</em><em>時辰</em></div>`).join("");
@@ -296,6 +305,9 @@ function report(r){
   const ptText=(R.patterns||{})[pt]||"";
   const nat=e=>esc((R.nature||{})[e]||"");
   const jiL=r.ji.map(E).join("、");
+  const fill=t=>esc(t||"").replace(/\{me\}/g,E(D)).replace(/\{yong\}/g,E(r.yong)).replace(/\{xi\}/g,E(r.xi));
+  const whyTxt=fill(((R.why||{})[r.rule])||"");
+  const xiTxt=GEN[r.xi]===r.yong?`${E(r.xi)}生${E(r.yong)}，能讓用神更有力。`:GEN[r.yong]===r.xi?`${E(r.yong)}生${E(r.xi)}，讓好的能量繼續順順地流動。`:r.xi===D||GEN[r.xi]===D?`它能幫你穩住自己，讓你更有力氣運用用神。`:`它能在旁邊幫用神一把。`;
   const why=pt.startsWith("從")?`因為你的格局是「${esc(pt)}」，所以順著最強的那股力量走，`:pt.includes("強")?`因為你的力量偏多，需要讓能量流動、發揮出去，`:`因為你的力量偏少，需要多一點支持，`;
   // 季節、流年流月
   const tag=e=>e===r.yong?"你的用神":e===r.xi?"你的喜神":r.ji.includes(e)?"你要避開的忌神":"";
@@ -304,7 +316,9 @@ function report(r){
     const d=Object.entries(g).map(([t,l])=>`${l.join("、")}是${t}`);
     return `${name}是${esc(gz)}，帶來${u.map(E).join("和")}的能量${d.length?"，其中"+d.join("，")+"。":"，對你的影響比較平和。"}`};
   const yj=[GE[r.year[0]],GE[r.year[1]],GE[r.month[0]],GE[r.month[1]]];
-  const ds=r.dayun&&r.dayun.start,dyStart=ds?`你${ds.y?ds.y+" 歲":""}${ds.m?ds.m+" 個月":""}${!ds.y&&!ds.m?"出生沒多久":""}就開始走大運，每 10 年換一次，就像人生不同階段的天氣。`:"";
+  const dyEl=r.dayun&&r.dayun.current?[...new Set([GE[r.dayun.current.gz[0]],GE[r.dayun.current.gz[1]]])]:[],dyGood=dyEl.some(e=>e===r.yong||e===r.xi),dyBad=dyEl.some(e=>r.ji.includes(e));
+  const dyVerdict=dyGood&&!dyBad?"整體來說，這十年是幫你的「好天氣」，可以放心往前走。":dyBad&&!dyGood?"整體來說，這十年的天氣比較考驗你，多用喜用神的顏色和小行動照顧自己，就能穩穩走過。":dyGood&&dyBad?"整體來說，這十年有晴有雨：好的時候把握機會，累的時候記得用喜用神補一補。":"整體來說，這十年的天氣比較平和，照著喜用神補就很好。";
+  const ds=r.dayun&&r.dayun.start,dyStart=ds?`你${ds.y?" "+ds.y+" 歲":""}${ds.m?" "+ds.m+" 個月":""}${ds.y||ds.m?" ":""}${!ds.y&&!ds.m?"出生沒多久":""}就開始走大運，每 10 年換一次，就像人生不同階段的天氣。`:"";
   const sumUp=yj.some(e=>r.ji.includes(e))?`今年和這個月帶來了一些忌神的能量，所以會更需要${E(r.yong)}來幫你平衡。`:yj.includes(r.yong)?`今年和這個月本身就帶著你的用神，運勢比較順，可以再多一點${E(r.xi)}讓它更圓滿。`:`今年和這個月對你的影響比較溫和，照著喜用神補就很好。`;
   const cl=r.climate&&r.tiao?esc(((R.climate||{})[r.climate]||"")).replace("{el}",E(r.tiao)):"";
   const c=r.colors;
@@ -329,16 +343,25 @@ function report(r){
       <p>幫你的力量大約佔 <b>${pct}%</b>，屬於<b>「${esc(pt)}」</b>。</p>`}
       <p>${esc(ptText)}</p>
     </div>
+    <div class="rp-s"><div class="rp-t"><i></i>五行小知識</div>
+      <div class="cyc">${ELS.map(e=>`<b style="background:${ELC[e]}">${e}</b>`).join("<i>→</i>")}<i>→</i><b style="background:${ELC["木"]}">木</b></div>
+      <p class="sub">相生：互相幫忙、生出力量</p>${lines(R.sheng)}
+      <p class="sub">相剋：互相制衡、管住對方</p>${lines(R.ke)}
+      <p>你是${E(D)}：生你的是${E(Object.keys(GEN).find(k=>GEN[k]===D))}，你生的是${E(GEN[D])}，你剋的是${E(KE[D])}，剋你的是${E(Object.keys(KE).find(k=>KE[k]===D))}。</p>
+    </div>
     <div class="rp-s"><div class="rp-t"><i></i>喜用神與忌神</div>
-      ${R.godsIntro?`<div class="gi">${String(R.godsIntro).split(/[。\n]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=x.match(/^(.{1,4})[：:](.+)$/);return m?`<p><span>${esc(m[1])}</span>${esc(m[2])}</p>`:`<p>${esc(x)}</p>`}).join("")}</div>`:""}<div class="gods"><div><small>用神</small>${E(r.yong)}</div><div><small>喜神</small>${E(r.xi)}</div><div><small>忌神</small><span style="font-size:${r.ji.length>2?15:17}px;letter-spacing:.1em">${r.ji.map(E).join("")}</span></div></div>
-      <p>${why}最能幫你的是${E(r.yong)}（${relOf(D,r.yong)}的力量），它代表${nat(r.yong)}。</p>
-      <p>${E(r.xi)}是喜神，會在旁邊幫用神一把；它代表${nat(r.xi)}。</p>
-      <p>${jiL}是忌神，太多的時候容易讓你失去平衡，所以在顏色上會先少用一點。</p>
+      ${lines(R.godsIntro)}<div class="gods"><div><small>用神</small>${E(r.yong)}</div><div><small>喜神</small>${E(r.xi)}</div><div><small>忌神</small><span style="font-size:${r.ji.length>2?15:17}px;letter-spacing:.1em">${r.ji.map(E).join("")}</span></div></div>
+      <div class="why"><b>為什麼用神是${E(r.yong)}？</b><p>${whyTxt}</p></div>
+      <p>${E(r.yong)}代表${nat(r.yong)}。</p>
+      <p>${E(r.xi)}是喜神：${xiTxt}它代表${nat(r.xi)}。</p>
+      <p>${jiL}是忌神：它們會讓原本就失衡的地方更失衡，所以在顏色上先少用一點。</p>
     </div>
     ${r.dayun&&r.dayun.current?`<div class="rp-s"><div class="rp-t"><i></i>大運（十年一換）</div>
       <div class="dy">${r.dayun.list.map(x=>`<div${x===r.dayun.current?' class="now"':""}><small>${x.age} 歲</small><span style="color:${ELC[GE[x.gz[0]]]}">${esc(x.gz[0])}</span><span style="color:${ELC[GE[x.gz[1]]]}">${esc(x.gz[1])}</span><small>${x.from}</small></div>`).join("")}</div>
+      ${lines(R.dayunIntro,"gi plain")}
       <p>${dyStart}</p>
       <p>${flow(`現在走的大運（${r.dayun.current.from}～${r.dayun.current.to} 年）`,r.dayun.current.gz)}</p>
+      <p>${dyVerdict}</p>
     </div>`:""}
     <div class="rp-s"><div class="rp-t"><i></i>季節和今年的影響</div>
       ${cl?`<p>${cl}</p>`:""}

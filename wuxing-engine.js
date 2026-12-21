@@ -25,6 +25,18 @@
     gift: "一指小飾品",                                                     // 選幸運色系送的小造型
     seasonStyles: { 春: ["暈染", "小飾品/貼紙"], 夏: ["漸層", "鏡面銀"], 秋: ["貓眼", "格紋"], 冬: ["貓眼", "小飾品/貼紙"] },
     report: {                                                              // 五行報告的白話說明（後台可改）
+      why: {                                                               // 為什麼用這個五行：{me}＝日主五行、{yong}＝用神
+        weakYin: "你的{me}力量比較不足，就像一棵需要照顧的小苗。最直接的方法是補「生你」的{yong}：因為{yong}生{me}，就像媽媽照顧孩子，能給你源源不絕的支持。",
+        weakCai: "你的{me}力量不足，命盤裡要你去處理的事情（財）又特別多，就像一個人要扛很多東西。這時候補和你同類的{yong}最有用，有夥伴一起分擔，就扛得動了。",
+        strongCai: "你的{me}力量很充足，生你的力量也很多，就像被照顧得太好、能量滿出來。這時候需要一個發揮的地方：{me}剋{yong}，{yong}就是你可以掌握、收成的對象，把多的力量用在這裡，命盤就平衡了。",
+        strongGuan: "你的{me}力量很強，需要一點規範把它收好。{yong}剋{me}，就像河堤讓河水不氾濫，讓你的力量用在對的地方。",
+        strongShi: "你的{me}力量很滿，需要一個出口。{me}生{yong}，就像把多的能量流出去，變成才華和表現。",
+        congStrong: "你命盤裡和你同類、幫你的力量多到形成一股氣勢，與其壓住它，不如順著走，所以用和你同類的{yong}。",
+        cong: "你命盤裡{yong}的力量非常強，你選擇順著它走，跟著最強的那股力量，就是最順的方向。"
+      },
+      sheng: "木生火：木頭燒起來變成火。火生土：火燒完變成灰土。土生金：金礦藏在土裡。金生水：金屬遇冷會凝出水珠。水生木：水灌溉樹木長大。",
+      ke: "木剋土：樹根緊緊抓住泥土。土剋水：堤防擋住大水。水剋火：水能澆熄火。火剋金：火能融化金屬。金剋木：斧頭能砍倒樹木。",
+      dayunIntro: "大運就像人生的季節，每 10 年換一次。八字是你天生的「種子」，不會改變；大運則是那十年的「天氣」。遇到喜用神的大運，就像好天氣，做事比較順；遇到忌神的大運，就多照顧自己、穩穩來。",
       godsIntro: "用神：你最需要的五行，幫命盤回到平衡。喜神：幫助用神的五行。忌神：太多會讓你失衡，先少用一點。",
       note: "八字有很多流派，同一張命盤在不同流派可能會有不同的看法，這裡使用的是子平八字。這份報告只解析五行幸運色，如果想更深入了解自己的命盤，建議找專業的命理老師解盤喔。",
       stems: {
@@ -256,22 +268,22 @@
     const th = cfg.thresholds, strict = +th.strictRoot === 1;
     const bodyRoot = branches.some(([, z]) => { const g = group(GAN_EL[HIDE[z][0]]); return g === "比劫" || g === "印"; }); // 地支本氣有比劫或印
     const killRoot = stems.some(g => group(GAN_EL[g]) === "官殺") || branches.some(([, z]) => group(GAN_EL[HIDE[z][0]]) === "官殺");
-    let pattern, yong, xi, ji;
-    if (ratio >= th.congStrong && !(strict && killRoot)) { pattern = "從強"; yong = G.比劫; xi = G.印; ji = [G.官殺, G.財]; }
+    let pattern, yong, xi, ji, rule;
+    if (ratio >= th.congStrong && !(strict && killRoot)) { pattern = "從強"; rule = "congStrong"; yong = G.比劫; xi = G.印; ji = [G.官殺, G.財]; }
     else if (ratio <= th.congWeak && !(strict && bodyRoot)) {
       const s = ["財", "官殺", "食傷"].sort((a, b) => grp[b] - grp[a])[0];
       pattern = { 財: "從財", 官殺: "從殺", 食傷: "從兒" }[s];
-      yong = G[s]; xi = s === "食傷" ? G.財 : mother(G[s]); ji = [G.印, G.比劫];
+      rule = "cong"; yong = G[s]; xi = s === "食傷" ? G.財 : mother(G[s]); ji = [G.印, G.比劫];
     } else if (useZp ? zp.score < 2 : ratio < 0.5) {
       pattern = useZp ? (zp.score === 1.5 ? "中和偏弱" : "身弱") : Math.abs(ratio - 0.5) <= th.neutral ? "中和偏弱" : "身弱";
       const big = ["財", "官殺", "食傷"].sort((a, b) => grp[b] - grp[a])[0];
-      if (big === "財") { yong = G.比劫; xi = G.印; } else { yong = G.印; xi = G.比劫; }
+      if (big === "財") { rule = "weakCai"; yong = G.比劫; xi = G.印; } else { rule = "weakYin"; yong = G.印; xi = G.比劫; }
       ji = [G.官殺, G.財, G.食傷].filter(e => e !== yong && e !== xi);
     } else {
       pattern = useZp ? (zp.score === 2 && !zp.deLing ? "中和偏強" : "身強") : Math.abs(ratio - 0.5) <= th.neutral ? "中和偏強" : "身強";
-      if (grp.印 > grp.比劫) { yong = G.財; xi = G.食傷; }
-      else if (grp.官殺 > st.stem * 0.3) { yong = G.官殺; xi = G.財; }
-      else { yong = G.食傷; xi = G.財; }
+      if (grp.印 > grp.比劫) { rule = "strongCai"; yong = G.財; xi = G.食傷; }
+      else if (grp.官殺 > st.stem * 0.3) { rule = "strongGuan"; yong = G.官殺; xi = G.財; }
+      else { rule = "strongShi"; yong = G.食傷; xi = G.財; }
       ji = [G.印, G.比劫];
     }
 
@@ -313,7 +325,7 @@
     designs.forEach(x => { x.price = 850 + (x.jump ? 50 : 0) + x.styles.length * 50 + x.fee; });
 
     return {
-      pillars: P, gods, tgw, timeFix, geju, dayun, zp, method: useZp ? "ziping" : "score", hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,
+      pillars: P, gods, tgw, rule, timeFix, geju, dayun, zp, method: useZp ? "ziping" : "score", hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,
       year: yGZ, month: mGZ, season, scores: S, log, primary, accent, avoid,
       colors: { main: c1, accent: c2, avoid: cAvoid },
       text: { main: cfg.elements[primary].main, accent: cfg.elements[accent].accent, avoid: cfg.elements[avoid].avoid, season: cfg.seasonText[season] || "" },
