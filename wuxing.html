@@ -248,7 +248,7 @@ let cfg={};try{const c=JSON.parse(localStorage.getItem(CFG_KEY)||"null");if(c&&t
       document.querySelectorAll(".sx button").forEach(x=>x.classList.toggle("on",x.dataset.g===String(b.g??0)));$("remember").checked=true}}catch(_){}
   window.__autoCalc=/[?&]auto=1/.test(location.search)&&$("remember").checked; // 從預約頁點回來、又有記住生日 → 直接顯示結果
   try{const q=JSON.parse(localStorage.getItem(PAID_KEY)||"null"); // 這個月已解鎖過 → 打開就直接顯示付費結果
-    if(q&&q.ym===ymNow()&&q.y&&q.m&&q.d){$("by").value=q.y;$("bm").value=q.m;days();$("bd").value=q.d;$("bh").value=q.h??"";$("bi").disabled=$("bh").value==="";$("bi").value=q.mi||0;
+    if(q&&q.ym===ymNow()&&q.y&&q.m&&q.d&&!/[?&]preview=lock/.test(location.search)){$("by").value=q.y;$("bm").value=q.m;days();$("bd").value=q.d;$("bh").value=q.h??"";$("bi").disabled=$("bh").value==="";$("bi").value=q.mi||0;
       document.querySelectorAll(".sx button").forEach(x=>x.classList.toggle("on",x.dataset.g===String(q.g??0)));window.__autoCalc=true}
     else if(q)localStorage.removeItem(PAID_KEY)}catch(_){}
 })();
@@ -390,7 +390,8 @@ function report(r){
   </div>`;
 }
 const UNLOCK_KEY="nail_wx_unlock_v1",chartKey=r=>Object.values(r.pillars).join("")+(r.dayun&&r.dayun.current?r.dayun.current.gz:"");
-function isUnlocked(r){try{const u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||"null");return !!u&&u.ym===ymNow()&&u.k===chartKey(r)}catch(_){return false}}
+const PREVIEW_LOCKED=/[?&]preview=lock/.test(location.search); // 給老闆看解鎖前的畫面用
+function isUnlocked(r){if(PREVIEW_LOCKED)return false;try{const u=JSON.parse(localStorage.getItem(UNLOCK_KEY)||"null");return !!u&&u.ym===ymNow()&&u.k===chartKey(r)}catch(_){return false}}
 function feeOf(r,k){const v=Number(((r.cfg||{}).fees||{})[k]);return Number.isFinite(v)&&v>=0?v:200}
 /* 免費：只看八字、日主這些基本資訊；解鎖（同意付費）才看幸運色和完整解析 */
 function renderBasic(r){
