@@ -828,10 +828,10 @@ async function manualAddBooking(){
 const STYLE_LIST=["貓眼","立體不規則造型","法式","鏡面銀","漸層","小飾品/貼紙","格紋","暈染","海莉款","指定圖案"];
 let ED={};
 /* ===== 價目表（跟預約頁、Google 程式一致）===== */
-const PRICE={main:850,jump:50,removalWith:150,removalOnly:400};
-const PART_PRICE={"貓眼":50,"鏡面銀":50,"小飾品/貼紙":50,"法式":50,"漸層":50,"暈染":100,"格紋":100,"海莉款":100,"立體不規則造型":100};
+const PRICE={main:780,jump:50,removalWith:200,removalOnly:400};
+const PART_PRICE={"貓眼":50,"鏡面銀":50,"小飾品/貼紙":50,"法式":50,"漸層":50,"暈染":70,"格紋":70,"海莉款":70,"立體不規則造型":70};
 const DRAW_PATTERNS=["隨機花花","隨機蝴蝶結","隨機星星"];
-const styleMax=t=>t==="十指造型"?5:3;
+const styleMax=t=>t==="十指造型"?4:3;
 function stylePrice(type,styles,custom){const n=styles.length;if(type==="十指造型")return n*(n<=2?80:100);
   return styles.reduce((a,s)=>a+(s==="指定圖案"?(DRAW_PATTERNS.includes(String(custom||"").trim())?80:100):(PART_PRICE[s]||50)),0)}
 function wxFeeOf(w){if(!w)return 0;const f=(WXSAVED&&WXSAVED.fees)||{},v=Number(f[w==="五行解析"?"reading":"color"]);return isFinite(v)&&v>=0?v:200}
@@ -850,7 +850,7 @@ function buildItems(e,orig){
 }
 function editItems(id){
   const b=B.find(x=>x.bookingId===id);if(!b)return;const o=parseSvc(b.items),t=String(b.items||"");
-  ED[id]={removal:o.removal,main:/單色/.test(t)||(o.main&&!o.removal)||!!o.type,jump:o.jump,type:o.styles.length?(o.type||"局部造型"):"",styles:o.styles.slice(0,5),setPrice:true,
+  ED[id]={removal:o.removal,main:/單色/.test(t)||(o.main&&!o.removal)||!!o.type,jump:o.jump,type:o.styles.length?(o.type||"局部造型"):"",styles:o.styles.slice(0,4),setPrice:true,
     custom:((t.match(/指定圖案細節\s*[:：]\s*([^/]+)/)||[])[1]||"").trim(),wx:((t.match(/五行設計\s*[:：]\s*([^/]+)/)||[])[1]||"").trim()};
   drawIE(id);
 }
@@ -996,7 +996,7 @@ let WXSAVED={},WXC=null,wxDirty=false,wxEl="木",wxLib=null;
 function loadWxLib(){
   if(window.WX)return Promise.resolve();if(wxLib)return wxLib;
   const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261221b"));return wxLib;
+  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261221c"));return wxLib;
 }
 async function wxEnsure(){await loadWxLib();if(!WXC)WXC=WX.merge(WX.DEFAULT,WXSAVED)}
 async function wxCalc(){

@@ -324,7 +324,7 @@
     const designs = [
       { key: "color", title: "五行色系", fee, desc: `${c1.name}當主色，${c2.name}跳色${cfg.gift ? "，送" + cfg.gift : ""}`, main: c1.booking, jump: c2.booking !== c1.booking ? c2.booking : "", styles: [], colors: [c1, c2] }
     ];
-    designs.forEach(x => { x.price = 850 + (x.jump ? 50 : 0) + x.styles.length * 50 + x.fee; });
+    designs.forEach(x => { x.price = 780 + (x.jump ? 50 : 0) + x.styles.length * 50 + x.fee; });
 
     return {
       pillars: P, gods, tgw, rule, timeFix, geju, dayun, zp, method: useZp ? "ziping" : "score", hasTime, dayMaster: dm + D, dmEl: D, totals: tot, groups: grp, ratio, pattern, yong, xi, ji, tiao, climate,

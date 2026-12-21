@@ -765,7 +765,7 @@ function setStyleType(t){
   onSelectionChange();
 }
 function limitCheck(cb,name,cid,label){
-  const max=name==="fullStyle"?5:3;
+  const max=name==="fullStyle"?4:3;
   if(document.querySelectorAll(`input[name="${name}"]:checked`).length>max){alert(label+`最多只能勾選 ${max} 個喔！`);cb.checked=false}
   const on=$(cid).checked;$("customInputDiv").classList.toggle("hidden",!on);if(!on)$("customPattern").value="";
   onSelectionChange();
@@ -831,12 +831,12 @@ function drawStyle(ev){
 
 /* ---------- 金額（僅供顯示；實際金額必須由後端重算） ---------- */
 /* ===== 價目表 ===== */
-const PRICE={main:850,jump:50,removalWith:150,removalOnly:400};
-const PART_PRICE={"貓眼":50,"鏡面銀":50,"小飾品/貼紙":50,"法式":50,"漸層":50,"暈染":100,"格紋":100,"海莉款":100,"立體不規則造型":100};
+const PRICE={main:780,jump:50,removalWith:200,removalOnly:400};
+const PART_PRICE={"貓眼":50,"鏡面銀":50,"小飾品/貼紙":50,"法式":50,"漸層":50,"暈染":70,"格紋":70,"海莉款":70,"立體不規則造型":70};
 const DRAW_PATTERNS=["隨機花花","隨機蝴蝶結","隨機星星"]; // 抽到的圖案 +80；客人自己指定 +100
 function stylePrice(type,styles,custom){
   const n=styles.length;
-  if(type==="十指造型")return n*(n<=2?80:100); // 十指：1～2 款每款 +80；3～5 款每款 +100
+  if(type==="十指造型")return n*(n<=2?80:100); // 十指：1～2 款每款 +80；3～4 款每款 +100
   return styles.reduce((a,s)=>a+(s==="指定圖案"?(DRAW_PATTERNS.includes(String(custom||"").trim())?80:100):(PART_PRICE[s]||50)),0);
 }
 function calculateTotal(){
