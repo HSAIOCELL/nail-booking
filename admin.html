@@ -992,7 +992,7 @@ let WXSAVED={},WXC=null,wxDirty=false,wxEl="木",wxLib=null;
 function loadWxLib(){
   if(window.WX)return Promise.resolve();if(wxLib)return wxLib;
   const add=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261221a"));return wxLib;
+  wxLib=add("lib/lunar.js").then(()=>add("wuxing-engine.js?v=20261221b"));return wxLib;
 }
 async function wxEnsure(){await loadWxLib();if(!WXC)WXC=WX.merge(WX.DEFAULT,WXSAVED)}
 async function wxCalc(){

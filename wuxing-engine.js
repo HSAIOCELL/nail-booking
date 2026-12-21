@@ -266,7 +266,9 @@
 
     // ---- 格局與喜用神 ----
     const th = cfg.thresholds, strict = +th.strictRoot === 1;
-    const bodyRoot = branches.some(([, z]) => { const g = group(GAN_EL[HIDE[z][0]]); return g === "比劫" || g === "印"; }); // 地支本氣有比劫或印
+    // 子平從格的條件：從弱＝天干沒有比劫、印幫身，地支本氣、中氣也沒有比劫或印的根；從強＝天干地支本氣都沒有官殺
+    const bodyRoot = branches.some(([, z]) => HIDE[z].slice(0, 2).some(g => { const x = group(GAN_EL[g]); return x === "比劫" || x === "印"; }))
+      || stems.some(g => { const x = group(GAN_EL[g]); return x === "比劫" || x === "印"; });
     const killRoot = stems.some(g => group(GAN_EL[g]) === "官殺") || branches.some(([, z]) => group(GAN_EL[HIDE[z][0]]) === "官殺");
     let pattern, yong, xi, ji, rule;
     if (ratio >= th.congStrong && !(strict && killRoot)) { pattern = "從強"; rule = "congStrong"; yong = G.比劫; xi = G.印; ji = [G.官殺, G.財]; }
